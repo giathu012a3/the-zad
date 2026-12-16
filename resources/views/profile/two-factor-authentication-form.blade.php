@@ -1,58 +1,66 @@
 <x-action-section>
     <x-slot name="title">
-        {{ __('Two Factor Authentication') }}
+        Xác thực hai lớp
     </x-slot>
 
     <x-slot name="description">
-        {{ __('Add additional security to your account using two factor authentication.') }}
+        Thêm mã xác nhận từ điện thoại mỗi lần đăng nhập.
     </x-slot>
 
     <x-slot name="content">
-        <h3 class="text-lg font-medium text-gray-900">
+        <div class="flex flex-wrap items-center gap-2.5">
             @if ($this->enabled)
                 @if ($showingConfirmation)
-                    {{ __('Finish enabling two factor authentication.') }}
+                    <span class="inline-flex items-center rounded-full bg-zad-tealSoft px-3 py-1 text-xs font-semibold text-zad-teal">
+                        Chờ xác nhận
+                    </span>
+                    <h4 class="text-base font-bold text-zad-ink">Hoàn tất bật xác thực hai lớp.</h4>
                 @else
-                    {{ __('You have enabled two factor authentication.') }}
+                    <span class="inline-flex items-center rounded-full bg-zad-tealSoft px-3 py-1 text-xs font-semibold text-zad-teal">
+                        Đang bật
+                    </span>
+                    <h4 class="text-base font-bold text-zad-ink">Tài khoản đã được bảo vệ hai lớp.</h4>
                 @endif
             @else
-                {{ __('You have not enabled two factor authentication.') }}
+                <span class="inline-flex items-center rounded-full bg-zad-frame px-3 py-1 text-xs font-semibold text-zad-muted">
+                    Chưa bật
+                </span>
+                <h4 class="text-base font-bold text-zad-ink">Bạn chưa bật xác thực hai lớp.</h4>
             @endif
-        </h3>
-
-        <div class="mt-3 max-w-xl text-sm text-gray-600">
-            <p>
-                {{ __('When two factor authentication is enabled, you will be prompted for a secure, random token during authentication. You may retrieve this token from your phone\'s Google Authenticator application.') }}
-            </p>
         </div>
+
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-zad-muted">
+            Khi bật tính năng này, hệ thống sẽ yêu cầu mã bảo mật 6 chữ số từ ứng dụng Google Authenticator hoặc ứng dụng tạo mã trên điện thoại khi bạn đăng nhập.
+        </p>
 
         @if ($this->enabled)
             @if ($showingQrCode)
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
+                <div class="mt-4 max-w-xl text-sm text-zad-ink">
                     <p class="font-semibold">
                         @if ($showingConfirmation)
-                            {{ __('To finish enabling two factor authentication, scan the following QR code using your phone\'s authenticator application or enter the setup key and provide the generated OTP code.') }}
+                            Quét mã QR bên dưới bằng ứng dụng xác thực và nhập mã OTP để hoàn tất.
                         @else
-                            {{ __('Two factor authentication is now enabled. Scan the following QR code using your phone\'s authenticator application or enter the setup key.') }}
+                            Xác thực hai lớp đã bật. Quét mã QR bằng ứng dụng xác thực hoặc dùng khóa thiết lập bên dưới.
                         @endif
                     </p>
                 </div>
 
-                <div class="mt-4">
+                <div class="mt-4 inline-block rounded-2xl border border-black/[0.06] bg-zad-bg/60 p-4">
                     {!! $this->user->twoFactorQrCodeSvg() !!}
                 </div>
 
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
-                    <p class="font-semibold">
-                        {{ __('Setup Key') }}: {{ decrypt($this->user->two_factor_secret) }}
+                <div class="mt-4 max-w-xl text-sm text-zad-muted">
+                    <p class="font-semibold text-zad-ink">
+                        Khóa thiết lập:
+                        <span class="font-mono text-xs text-zad-teal">{{ decrypt($this->user->two_factor_secret) }}</span>
                     </p>
                 </div>
 
                 @if ($showingConfirmation)
                     <div class="mt-4">
-                        <x-label for="code" value="{{ __('Code') }}" />
+                        <x-label for="code" value="Mã xác thực 6 chữ số" />
 
-                        <x-input id="code" type="text" name="code" class="block mt-1 w-1/2" inputmode="numeric" autofocus autocomplete="one-time-code"
+                        <x-input id="code" type="text" name="code" class="block w-full sm:w-1/2" inputmode="numeric" autofocus autocomplete="one-time-code"
                             wire:model.defer="code"
                             wire:keydown.enter="confirmTwoFactorAuthentication" />
 
@@ -62,13 +70,13 @@
             @endif
 
             @if ($showingRecoveryCodes)
-                <div class="mt-4 max-w-xl text-sm text-gray-600">
+                <div class="mt-4 max-w-xl text-sm text-zad-ink">
                     <p class="font-semibold">
-                        {{ __('Store these recovery codes in a secure password manager. They can be used to recover access to your account if your two factor authentication device is lost.') }}
+                        Lưu lại các mã khôi phục bên dưới ở nơi an toàn. Bạn có thể dùng chúng khi mất điện thoại.
                     </p>
                 </div>
 
-                <div class="grid gap-1 max-w-xl mt-4 px-4 py-4 font-mono text-sm bg-gray-100 rounded-lg">
+                <div class="mt-3 grid max-w-xl grid-cols-1 gap-1.5 rounded-2xl border border-black/[0.06] bg-zad-bg p-4 font-mono text-sm text-zad-ink sm:grid-cols-2">
                     @foreach (json_decode(decrypt($this->user->two_factor_recovery_codes), true) as $code)
                         <div>{{ $code }}</div>
                     @endforeach
@@ -76,30 +84,30 @@
             @endif
         @endif
 
-        <div class="mt-5">
+        <div class="mt-5 flex flex-wrap gap-2.5">
             @if (! $this->enabled)
                 <x-confirms-password wire:then="enableTwoFactorAuthentication">
                     <x-button type="button" wire:loading.attr="disabled">
-                        {{ __('Enable') }}
+                        Bật xác thực hai lớp
                     </x-button>
                 </x-confirms-password>
             @else
                 @if ($showingRecoveryCodes)
                     <x-confirms-password wire:then="regenerateRecoveryCodes">
-                        <x-secondary-button class="mr-3">
-                            {{ __('Regenerate Recovery Codes') }}
+                        <x-secondary-button>
+                            Tạo lại mã khôi phục
                         </x-secondary-button>
                     </x-confirms-password>
                 @elseif ($showingConfirmation)
                     <x-confirms-password wire:then="confirmTwoFactorAuthentication">
-                        <x-button type="button" class="mr-3" wire:loading.attr="disabled">
-                            {{ __('Confirm') }}
+                        <x-button type="button" wire:loading.attr="disabled">
+                            Xác nhận
                         </x-button>
                     </x-confirms-password>
                 @else
                     <x-confirms-password wire:then="showRecoveryCodes">
-                        <x-secondary-button class="mr-3">
-                            {{ __('Show Recovery Codes') }}
+                        <x-secondary-button>
+                            Xem mã khôi phục
                         </x-secondary-button>
                     </x-confirms-password>
                 @endif
@@ -107,17 +115,16 @@
                 @if ($showingConfirmation)
                     <x-confirms-password wire:then="disableTwoFactorAuthentication">
                         <x-secondary-button wire:loading.attr="disabled">
-                            {{ __('Cancel') }}
+                            Hủy
                         </x-secondary-button>
                     </x-confirms-password>
                 @else
                     <x-confirms-password wire:then="disableTwoFactorAuthentication">
                         <x-danger-button wire:loading.attr="disabled">
-                            {{ __('Disable') }}
+                            Tắt xác thực
                         </x-danger-button>
                     </x-confirms-password>
                 @endif
-
             @endif
         </div>
     </x-slot>

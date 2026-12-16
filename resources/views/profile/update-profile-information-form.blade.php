@@ -1,16 +1,16 @@
 <x-form-section submit="updateProfileInformation">
     <x-slot name="title">
-        {{ __('Profile Information') }}
+        Thông tin cá nhân
     </x-slot>
 
     <x-slot name="description">
-        {{ __('Update your account\'s profile information and email address.') }}
+        Cập nhật họ tên, email và địa chỉ nhận hàng mặc định.
     </x-slot>
 
     <x-slot name="form">
         <!-- Profile Photo -->
         @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
-            <div x-data="{photoName: null, photoPreview: null}" class="col-span-6 sm:col-span-4">
+            <div x-data="{photoName: null, photoPreview: null}" class="col-span-6">
                 <!-- Profile Photo File Input -->
                 <input type="file" class="hidden"
                             wire:model="photo"
@@ -24,72 +24,88 @@
                                     reader.readAsDataURL($refs.photo.files[0]);
                             " />
 
-                <x-label for="photo" value="{{ __('Photo') }}" />
+                <x-label for="photo" value="Ảnh đại diện" />
 
-                <!-- Current Profile Photo -->
-                <div class="mt-2" x-show="! photoPreview">
-                    <img src="{{ $this->user->profile_photo_url }}" alt="{{ $this->user->name }}" class="rounded-full h-20 w-20 object-cover">
+                <div class="mt-2 flex flex-wrap items-center gap-4">
+                    <div x-show="! photoPreview">
+                        <img src="{{ $this->user->profile_photo_url }}" alt="{{ $this->user->name }}" class="h-16 w-16 rounded-2xl object-cover ring-1 ring-black/[0.08]">
+                    </div>
+
+                    <div x-show="photoPreview" style="display: none;">
+                        <span class="block h-16 w-16 rounded-2xl bg-cover bg-no-repeat bg-center ring-1 ring-black/[0.08]"
+                              x-bind:style="'background-image: url(\'' + photoPreview + '\');'">
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <x-secondary-button type="button" x-on:click.prevent="$refs.photo.click()">
+                            Chọn ảnh mới
+                        </x-secondary-button>
+
+                        @if ($this->user->profile_photo_path)
+                            <x-secondary-button type="button" wire:click="deleteProfilePhoto">
+                                Gỡ ảnh
+                            </x-secondary-button>
+                        @endif
+                    </div>
                 </div>
-
-                <!-- New Profile Photo Preview -->
-                <div class="mt-2" x-show="photoPreview" style="display: none;">
-                    <span class="block rounded-full w-20 h-20 bg-cover bg-no-repeat bg-center"
-                          x-bind:style="'background-image: url(\'' + photoPreview + '\');'">
-                    </span>
-                </div>
-
-                <x-secondary-button class="mt-2 mr-2" type="button" x-on:click.prevent="$refs.photo.click()">
-                    {{ __('Select A New Photo') }}
-                </x-secondary-button>
-
-                @if ($this->user->profile_photo_path)
-                    <x-secondary-button type="button" class="mt-2" wire:click="deleteProfilePhoto">
-                        {{ __('Remove Photo') }}
-                    </x-secondary-button>
-                @endif
 
                 <x-input-error for="photo" class="mt-2" />
             </div>
         @endif
 
         <!-- Name -->
-        <div class="col-span-6 sm:col-span-4">
-            <x-label for="name" value="{{ __('Name') }}" />
-            <x-input id="name" type="text" class="mt-1 block w-full" wire:model.defer="state.name" autocomplete="name" />
+        <div class="col-span-6 sm:col-span-3">
+            <x-label for="name" value="Họ và tên" />
+            <x-input id="name" type="text" class="block w-full" wire:model.defer="state.name" autocomplete="name" />
             <x-input-error for="name" class="mt-2" />
         </div>
 
         <!-- Email -->
-        <div class="col-span-6 sm:col-span-4">
-            <x-label for="email" value="{{ __('Email') }}" />
-            <x-input id="email" type="email" class="mt-1 block w-full" wire:model.defer="state.email" autocomplete="username" />
+        <div class="col-span-6 sm:col-span-3">
+            <x-label for="email" value="Email" />
+            <x-input id="email" type="email" class="block w-full" wire:model.defer="state.email" autocomplete="username" />
             <x-input-error for="email" class="mt-2" />
 
             @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::emailVerification()) && ! $this->user->hasVerifiedEmail())
-                <p class="text-sm mt-2">
-                    {{ __('Your email address is unverified.') }}
+                <p class="mt-2 text-sm text-zad-muted">
+                    Email của bạn chưa được xác minh.
 
-                    <button type="button" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" wire:click.prevent="sendEmailVerification">
-                        {{ __('Click here to re-send the verification email.') }}
+                    <button type="button" class="font-semibold text-zad-teal underline hover:text-zad-tealHover focus:outline-none" wire:click.prevent="sendEmailVerification">
+                        Gửi lại email xác minh
                     </button>
                 </p>
 
                 @if ($this->verificationLinkSent)
-                    <p v-show="verificationLinkSent" class="mt-2 font-medium text-sm text-green-600">
-                        {{ __('A new verification link has been sent to your email address.') }}
+                    <p class="mt-2 text-sm font-medium text-zad-teal">
+                        Liên kết xác minh mới đã được gửi đến email của bạn.
                     </p>
                 @endif
             @endif
         </div>
+
+        <!-- Phone -->
+        <div class="col-span-6 sm:col-span-3">
+            <x-label for="phone" value="Số điện thoại" />
+            <x-input id="phone" type="tel" class="block w-full" placeholder="09xx xxx xxx" wire:model.defer="state.phone" autocomplete="tel" />
+            <x-input-error for="phone" class="mt-2" />
+        </div>
+
+        <!-- Address -->
+        <div class="col-span-6 sm:col-span-3">
+            <x-label for="address" value="Địa chỉ giao hàng" />
+            <x-input id="address" type="text" class="block w-full" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" wire:model.defer="state.address" autocomplete="street-address" />
+            <x-input-error for="address" class="mt-2" />
+        </div>
     </x-slot>
 
     <x-slot name="actions">
-        <x-action-message class="mr-3" on="saved">
-            {{ __('Saved.') }}
+        <x-action-message class="text-sm font-medium text-zad-teal" on="saved">
+            Đã lưu thay đổi.
         </x-action-message>
 
         <x-button wire:loading.attr="disabled" wire:target="photo">
-            {{ __('Save') }}
+            Lưu thông tin
         </x-button>
     </x-slot>
 </x-form-section>
