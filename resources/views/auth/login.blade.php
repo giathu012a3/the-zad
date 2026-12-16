@@ -1,84 +1,57 @@
 <x-guest-layout>
-
-    <x-authentication-card>
-
+    <div class="mx-auto w-full max-w-md rounded-[26px] bg-white p-8 shadow-[0_2px_16px_rgba(15,23,42,0.06)]">
+        <div class="mb-6 text-center space-y-3">
+            <div class="flex justify-center">
+                <x-authentication-card-logo />
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-zad-ink">Đăng nhập</h1>
+            <p class="text-sm text-zad-muted">Truy cập tài khoản mua sắm và đơn hàng của bạn.</p>
+        </div>
 
         <x-validation-errors class="mb-4" />
 
+        @if (session('status'))
+            <div class="mb-4 rounded-2xl border border-zad-tealBorder bg-zad-tealSoft px-4 py-3 text-sm font-medium text-zad-teal">
+                {{ session('status') }}
+            </div>
+        @endif
 
+        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+            @csrf
 
-
-
-
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-4">
-                    <div class="login-wrap p-0">
-                        <div class="card">
-                            <div class="card-header">
-                                <h1 class="heading-section text-success text-center"
-                                    style="font-weight: bold;font-size: 40px">Đăng nhập
-                                </h1>
-                            </div>
-                            <div class="card-body">
-                                <div class="login-wrap p-0">
-
-                                    @if (session('status'))
-                                        <div class="mb-4 font-medium text-sm text-green-600">
-                                            {{ session('status') }}
-                                        </div>
-                                    @endif
-                                    <form method="POST" action="{{ route('login') }}" class="signin-form">
-                                        @csrf
-
-                                        <div class="form-group">
-                                            <x-label for="email" value="{{ __('Email') }}" />
-                                            <x-input id="email" style="color: black" class="block mt-1 w-full"
-                                                type="email" name="email" :value="old('email')" required autofocus
-                                                autocomplete="username" />
-                                        </div>
-                                        <div class="form-group">
-                                            <x-label for="password" value="{{ __('Password') }}" />
-                                            <x-input id="password" style="color: black" class="block mt-1 w-full"
-                                                type="password" name="password" required
-                                                autocomplete="current-password" />
-                                            {{-- <span toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password"></span> --}}
-                                        </div>
-                                        <div class="form-group">
-                                            <button type="submit" class="form-control btn btn-primary submit px-3">
-                                                {{ __('Log in') }}
-                                            </button>
-                                        </div>
-                                        <div class="form-group d-md-flex">
-                                            <div class="w-50">
-                                                <label for="remember_me" class="checkbox-wrap checkbox-primary">
-                                                    <x-checkbox id="remember_me" name="remember" />
-                                                    <span class="ml-2 text-sm ">{{ __('Remember me') }}</span>
-                                                </label>
-                                            </div>
-
-                                            <div class="w-50 text-md-right">
-                                                @if (Route::has('password.request'))
-                                                    <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                                        href="{{ route('password.request') }}">
-                                                        {{ __('Quên mật khẩu?') }}
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </form>
-
-
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
+            <div>
+                <label for="email" class="block text-sm font-medium text-zad-ink mb-1">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
             </div>
 
+            <div>
+                <label for="password" class="block text-sm font-medium text-zad-ink mb-1">Mật khẩu</label>
+                <input id="password" type="password" name="password" required autocomplete="current-password"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
 
+            <div class="flex items-center justify-between text-sm">
+                <label for="remember_me" class="inline-flex items-center gap-2 text-zad-muted">
+                    <input id="remember_me" type="checkbox" name="remember" class="rounded border-zad-border text-zad-teal focus:ring-zad-teal">
+                    <span>Ghi nhớ đăng nhập</span>
+                </label>
 
-    </x-authentication-card>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="font-medium text-zad-teal hover:underline">
+                        Quên mật khẩu?
+                    </a>
+                @endif
+            </div>
 
+            <button type="submit" class="w-full rounded-full bg-zad-ink px-4 py-3 text-sm font-semibold text-white hover:bg-zad-teal transition-colors">
+                Đăng nhập
+            </button>
 
+            <p class="text-center text-sm text-zad-muted pt-2">
+                Chưa có tài khoản?
+                <a href="{{ route('register') }}" class="font-semibold text-zad-teal hover:underline">Đăng ký ngay</a>
+            </p>
+        </form>
+    </div>
 </x-guest-layout>
