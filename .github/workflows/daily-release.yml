@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Advance main by one staged commit
+      - name: Advance main by next daily milestone batch
         run: |
           set -euo pipefail
 
@@ -32,29 +32,57 @@ jobs:
           fi
 
           git fetch origin release/the-zad-7day
-          NEXT=$(git rev-list --reverse origin/main..origin/release/the-zad-7day | head -n 1 || true)
+          mapfile -t QUEUE < <(git rev-list --reverse origin/main..origin/release/the-zad-7day || true)
 
-          if [ -z "$NEXT" ]; then
+          if [ "${#QUEUE[@]}" -eq 0 ]; then
             echo "No remaining commits to release. Cleaning up staging branch."
             git push origin --delete release/the-zad-7day
             exit 0
           fi
 
-          git checkout main
-          git cherry-pick "$NEXT"
+          FIRST="${QUEUE[0]}"
+          DAY_KEY=$(git log -1 --format=%B "$FIRST" | sed -n 's/^Release-Day:\s*//p' | head -n 1 | tr -d '\r[:space:]' || true)
 
-          NOW="$(date -Iseconds)"
-          GIT_AUTHOR_DATE="$NOW" GIT_COMMITTER_DATE="$NOW" git commit --amend --no-edit --date="$NOW"
+          BATCH=()
+          if [ -z "$DAY_KEY" ]; then
+            BATCH+=("$FIRST")
+          else
+            for HASH in "${QUEUE[@]}"; do
+              CUR_DAY=$(git log -1 --format=%B "$HASH" | sed -n 's/^Release-Day:\s*//p' | head -n 1 | tr -d '\r[:space:]' || true)
+              if [ "$CUR_DAY" = "$DAY_KEY" ]; then
+                BATCH+=("$HASH")
+              else
+                break
+              fi
+            done
+          fi
+
+          COUNT="${#BATCH[@]}"
+          BASE_EPOCH=$(date -u +%s)
+          echo "Releasing batch for Release-Day='${DAY_KEY:-single}' ($COUNT commit(s))"
+
+          git checkout main
+          for i in "${!BATCH[@]}"; do
+            HASH="${BATCH[$i]}"
+            git cherry-pick "$HASH"
+
+            CLEAN_MSG=$(git log -1 --format=%B "$HASH" | grep -v '^Release-Day:' | awk '{lines[NR]=$0} END {end=NR; while (end>0 && lines[end] ~ /^[[:space:]]*$/) end--; for (k=1; k<=end; k++) print lines[k]}')
+            OFFSET=$(( (COUNT - 1 - i) * 900 ))
+            TS=$(date -u -d "@$((BASE_EPOCH - OFFSET))" -Iseconds)
+            GIT_AUTHOR_DATE="$TS" GIT_COMMITTER_DATE="$TS" git commit --amend -m "$CLEAN_MSG" --date="$TS"
+          done
+
           git push origin main
 
+          LAST_HASH="${BATCH[$((COUNT - 1))]}"
           git checkout -B release/the-zad-7day origin/release/the-zad-7day
-          git rebase --onto main "$NEXT" release/the-zad-7day
+          git rebase --onto main "$LAST_HASH" release/the-zad-7day
 
           REMAINING=$(git rev-list --count main..release/the-zad-7day)
           if [ "$REMAINING" -eq 0 ]; then
             echo "Final milestone released! Deleting release/the-zad-7day."
             git push origin --delete release/the-zad-7day
           else
-            echo "Remaining milestones queued: $REMAINING"
+            echo "Remaining commits queued: $REMAINING"
             git push --force-with-lease origin release/the-zad-7day
           fi
