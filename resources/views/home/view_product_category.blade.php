@@ -1,76 +1,48 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.shop')
 
-<head>
-    <!-- Basic -->
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <!-- Mobile Metas -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <!-- Site Metas -->
-    <meta name="keywords" content="" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <link rel="shortcut icon" href="images/favicon.png" type="">
-    <title>Phenix-Zakiel Shop</title>
-    <!-- bootstrap core css -->
-    <link rel="stylesheet" type="text/css" href="{{ asset('home/css/bootstrap.css') }}" />
-    <!-- font awesome style -->
-    <link href="{{ asset('home/css/font-awesome.min.css') }}" rel="stylesheet" />
-    <!-- Custom styles for this template -->
-    <link href="{{ asset('home/css/style.css') }}" rel="stylesheet" />
-    <!-- responsive style -->
-    <link href="{{ asset('home/css/responsive.css') }}" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"
-        integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-</head>
+@section('title', $categoriesName . ' — The Zad')
 
-<body>
-    <!-- header section strats -->
-    @include('home.header')
-    <!-- end header section -->
+@section('content')
+<div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 pb-16 space-y-8">
+    <div class="pt-4 space-y-5 border-b border-zad-border pb-6">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] text-zad-ink">
+            {{ $categoriesName }}. <span class="text-zad-faint">{{ $product->total() }} sản phẩm</span>
+        </h1>
 
-
-    <!-- end arrival section -->
-
-    <!-- product section -->
-    @include('home.product_category')
-
+        <nav aria-label="Chuyển danh mục">
+            <ul class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-1">
+                <li class="shrink-0">
+                    <a href="{{ route('products.all') }}" class="inline-block rounded-full border border-zad-border bg-white px-4 py-2 text-xs font-medium text-zad-muted hover:border-zad-ink hover:text-zad-ink">Tất cả</a>
+                </li>
+                @foreach ($categories as $cat)
+                    <li class="shrink-0">
+                        <a href="{{ route('products.category', $cat->id) }}"
+                           class="inline-block rounded-full px-4 py-2 text-xs font-medium transition-colors {{ $cat->category_name === $categoriesName ? 'bg-zad-ink text-white font-semibold' : 'border border-zad-border bg-white text-zad-muted hover:border-zad-ink hover:text-zad-ink' }}">
+                            {{ $cat->category_name }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
     </div>
 
-    <!-- end product section -->
+    @if ($product->isEmpty())
+        <div class="rounded-[22px] bg-white p-14 text-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] space-y-4">
+            <p class="text-base font-semibold text-zad-ink">Không có sản phẩm nào trong danh mục "{{ $categoriesName }}"</p>
+            <a href="{{ route('products.all') }}" class="inline-block rounded-full bg-zad-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-zad-teal">
+                Xem tất cả sản phẩm
+            </a>
+        </div>
+    @else
+        <div class="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+            @foreach ($product as $item)
+                @include('home.partials.product-card', ['item' => $item])
+            @endforeach
+        </div>
 
-    {{-- Comment --}}
-
-
-    <!-- subscribe section -->
-    @include('home.subscribe')
-
-    <!-- end subscribe section -->
-    <!-- client section -->
-    @include('home.client')
-
-    <!-- end client section -->
-    <!-- footer start -->
-    @include('home.footer')
-
-    <!-- footer end -->
-    <div class="cpy_">
-        <p class="mx-auto">© 2021 All Rights Reserved By <a href="https://html.design/">Free Html Templates</a><br>
-
-            Distributed By <a href="https://themewagon.com/" target="_blank">ThemeWagon</a>
-
-        </p>
-    </div>
-    <!-- jQery -->
-    <script src="home/js/jquery-3.4.1.min.js"></script>
-    <!-- popper js -->
-    <script src="home/js/popper.min.js"></script>
-    <!-- bootstrap js -->
-    <script src="home/js/bootstrap.js"></script>
-    <!-- custom js -->
-    <script src="home/js/custom.js"></script>
-</body>
-
-</html>
+        <div class="pt-4">
+            {{ $product->withQueryString()->links() }}
+        </div>
+    @endif
+</div>
+@endsection
