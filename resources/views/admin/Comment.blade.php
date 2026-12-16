@@ -1,96 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.admin')
 
-<head>
-    <!-- Required meta tags -->
+@section('title', 'Bình luận cửa hàng — The Zad')
 
-    @include('admin.css')
-
-    <style>
-        .title_deg {
-            font-size: 25px;
-            padding-bottom: 40px;
-            width: 99%;
-        }
-
-        .img_deg {
-            width: 150px !important;
-            height: 100px !important;
-            border-radius: 0 !important;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="container-scroller">
-        <!-- partial:partials/_sidebar.html -->
-        @include('admin.sidebar')
-        <!-- partial -->
-        @include('admin.header')
-        <!-- partial -->
-        <div class="main-panel">
-            <div class="content-wrapper">
-                <h1 class="title_deg text-center">Tất cả Bình luận của trang web</h1>
-                @if (session()->has('message'))
-                    <div class="alert alert-success">
-                        <button class="close" data-dismiss="alert" aria-hidden="true">
-                            x
-                        </button>
-                        {{ session()->get('message') }}
-                    </div>
-                @endif
-                <div style="margin-left: 450px;padding-bottom: 30px">
-                    <form action="{{ url('search_comment') }}" method="GET">
-                        @csrf
-                        <input type="text" style="width: 450px; color: black" name="search_comment"
-                            placeholder="Tìm kiếm cái gì đó ở đây">
-                        <input type="submit" value="Search" id="" class="btn btn-primary">
-                    </form>
-                </div>
-                <table class="table table-dark">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>Tên</th>
-                            <th>Nội dung</th>
-                            <th>Thời gian bình luận</th>
-                            <th>Xóa</th>
-
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($comment as $comments)
-                            <tr>
-                                <td scope="row">{{ $comments->name }}</td>
-                                <td>{{ $comments->comments }}</td>
-                                <td>{{ $comments->created_at }}</td>
-                                <td>
-                                    <a onclick="return confirm('Bạn chắc chắc muốn xóa không')" class="btn btn-danger"
-                                        href="{{ url('/delete_comment', $comments->id) }}">Xóa</a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="17">Không tìm thấy dữ liệu</td>
-                            </tr>
-                        @endforelse
-                        <tr>
-                            <td scope="row"></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-
-                        </tr </tbody>
-                </table>
-            </div>
-
-        </div>
+@section('content')
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#0F172A]">Bình luận trên trang chủ</h1>
+        <p class="mt-1 text-sm text-[#64748B]">Kiểm duyệt bình luận và hỏi đáp từ khách hàng.</p>
     </div>
 
-    <!-- container-scroller -->
-    <!-- plugins:js -->
+    <form action="{{ route('admin.comment.search') }}" method="GET" class="flex flex-wrap gap-2 max-w-xl">
+        <label for="search_comment" class="sr-only">Tìm kiếm bình luận</label>
+        <input id="search_comment" type="search" name="search_comment" value="{{ request('search_comment') }}"
+               placeholder="Tìm theo tên hoặc nội dung..."
+               class="flex-1 min-w-[220px] rounded-full border border-zad-adminBorder bg-white px-4 py-2 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:ring-0">
+        <button type="submit" class="rounded-full bg-[#0F172A] px-5 py-2 text-sm font-semibold text-white hover:bg-zad-adminTeal transition-colors">
+            Tìm kiếm
+        </button>
+    </form>
 
-    @include('admin.script')
-</body>
+    <div tabindex="0" role="region" aria-label="Bảng bình luận cửa hàng" class="overflow-x-auto rounded-2xl border border-zad-adminBorder bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_rgba(15,23,42,0.04)]">
+        <table class="min-w-full divide-y divide-zad-adminBorder text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr>
+                    <th scope="col" class="px-5 py-3.5">Người gửi</th>
+                    <th scope="col" class="px-5 py-3.5">Nội dung</th>
+                    <th scope="col" class="px-5 py-3.5">Thời gian</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Hành động</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zad-adminBorder">
+                @forelse ($comment as $item)
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3.5 font-semibold text-[#0F172A]">{{ $item->name }}</td>
+                        <td class="px-5 py-3.5 text-[#334155]">{{ $item->comments }}</td>
+                        <td class="px-5 py-3.5 text-xs text-[#64748B] whitespace-nowrap">{{ optional($item->created_at)->format('d/m/Y H:i') }}</td>
+                        <td class="px-5 py-3.5 text-right">
+                            <form action="{{ route('admin.comment.destroy', $item->id) }}" method="POST"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn xóa bình luận này?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="rounded-full border border-red-200 bg-[#FEE2E2] px-3.5 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-red-200/70">
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="px-5 py-10 text-center text-sm text-[#64748B]">Không tìm thấy bình luận nào.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-</html>
+    @if (method_exists($comment, 'links'))
+        <div>{{ $comment->withQueryString()->links() }}</div>
+    @endif
+</div>
+@endsection
