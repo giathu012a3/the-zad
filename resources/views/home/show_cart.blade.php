@@ -1,119 +1,125 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.shop')
 
-<head>
-    <!-- Basic -->
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <!-- Mobile Metas -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <!-- Site Metas -->
-    <meta name="keywords" content="" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <link rel="shortcut icon" href="images/favicon.png" type="">
-    <title>Phenix-Zakiel Shop</title>
-    <!-- bootstrap core css -->
-    <link rel="stylesheet" type="text/css" href="{{ asset('home/css/bootstrap.css') }}" />
-    <!-- font awesome style -->
-    <link href="{{ asset('home/css/font-awesome.min.css') }}" rel="stylesheet" />
-    <!-- Custom styles for this template -->
-    <link href="{{ asset('home/css/style.css') }}" rel="stylesheet" />
-    <!-- responsive style -->
-    <link href="{{ asset('home/css/responsive.css') }}" rel="stylesheet" />
-    <style>
-        .center {
-            margin-top: 0;
-            margin: 0 auto;
-            width: 80%;
-        }
+@section('title', 'Giỏ hàng — The Zad')
 
-        .img_des {
-            margin: auto;
-            width: 200px;
-            height: 200px;
-        }
+@section('content')
+<div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10 pb-16 space-y-8">
+    <div class="pt-4 border-b border-zad-border pb-6">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] text-zad-ink">
+            Giỏ hàng của bạn.
+        </h1>
+        <p class="mt-1 text-sm text-zad-muted">Kiểm tra lại số lượng và chọn phương thức thanh toán phù hợp.</p>
+    </div>
 
-
-        .total_deg {
-            text-align: right;
-            font-size: 24px;
-            font-weight: 600;
-            padding: 40px
-        }
-    </style>
-</head>
-
-<body>
-    <div class="hero_area">
-        <!-- header section strats -->
-        @include('home.header')
-        <!-- end header section -->
-        @if (session()->has('message'))
-                    <div class="alert alert-success">
-                        <button class="close" data-dismiss="alert" aria-hidden="true">
-                            x
-                        </button>
-                        {{ session()->get('message') }}
-                    </div>
-                @endif
-        <div class="center">
-
-            <table class="table text-center">
-                <thead class="thead-dark">
-                    <tr>
-                        <th>Tên sản phẩm</th>
-                        <th>Số lượng sản phẩm</th>
-                        <th>Giá</th>
-                        <th>Ảnh minh họa</th>
-                        <th>Hành động</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php $totalprice = 0; ?>
-                    @foreach ($cart as $cart)
-                        <tr>
-                            <td scope="row">{{ $cart->product_title }}</td>
-                            <td>{{ $cart->quantity }}</td>
-                            <td> ${{ $cart->price}}</td>
-                            <td><img class="img_des" src="product/{{ $cart->image }}" alt=""></td>
-                            <td>
-                                <a href="{{ url('remove_cart', $cart->id) }}"
-                                    onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này trong giỏ hàng của bạn')"
-                                    class="btn btn-danger">Xóa sản phẩm</a>
-                            </td>
-                        </tr>
-                        <?php $totalprice = $totalprice + $cart->price; ?>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="total_deg">
-                <h1>Tổng tiền: ${{$totalprice}}</h1>
-                <hr style="height: 2px;background-color: black ">
-                <h1>Phương thức thanh toán</h1>
-                <a href="{{ url('cash_order') }}" class="btn btn-danger">Thanh toán bằng tiên mặt</a>
-                <a href="{{ url('stripe',$totalprice) }}" class="btn btn-danger">Thanh toán bằng Thẻ</a>
-            </div>
+    @if ($cart->isEmpty())
+        <div class="rounded-[26px] bg-white p-14 text-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] space-y-4">
+            <p class="text-lg font-bold text-zad-ink">Giỏ hàng đang trống</p>
+            <p class="text-sm text-zad-muted">Hãy chọn vài sản phẩm ưng ý từ bộ sưu tập của The Zad.</p>
+            <a href="{{ route('products.all') }}" class="inline-block rounded-full bg-zad-ink px-6 py-3 text-sm font-semibold text-white hover:bg-zad-teal transition-colors">
+                Tiếp tục mua sắm
+            </a>
         </div>
-    </div>
+    @else
+        @php $totalprice = 0; @endphp
+        <div class="grid gap-8 lg:grid-cols-12 items-start">
+            <div class="lg:col-span-8 space-y-4">
+                @foreach ($cart as $item)
+                    @php
+                        $lineTotal = $item->product
+                            ? $item->product->effectivePrice() * $item->quantity
+                            : (int) $item->price;
+                        $totalprice += $lineTotal;
+                    @endphp
+                    <div data-cart-row="{{ $item->id }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[22px] bg-white p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-200">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <img src="{{ asset('product/' . $item->image) }}" alt="{{ $item->product_title }}"
+                                 class="h-20 w-20 rounded-2xl object-cover bg-zad-frame shrink-0">
+                            <div class="min-w-0">
+                                <h2 class="text-base font-bold text-zad-ink truncate">{{ $item->product_title }}</h2>
+                                @if ($item->product)
+                                    <p class="mt-0.5 font-mono text-xs text-zad-faint tabular-nums">
+                                        Đơn giá: @vnd($item->product->effectivePrice())
+                                    </p>
+                                @endif
+                                <p data-line-total="{{ $item->id }}" class="mt-1.5 font-mono text-sm font-bold text-zad-teal tabular-nums sm:hidden">
+                                    @vnd($lineTotal)
+                                </p>
+                            </div>
+                        </div>
 
+                        <div class="flex items-center justify-between sm:justify-end gap-4">
+                            <form action="{{ route('cart.update', $item->id) }}" method="POST" data-ajax-cart="update" class="flex items-center gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <label for="cart-qty-{{ $item->id }}" class="sr-only">Số lượng {{ $item->product_title }}</label>
+                                <div class="inline-flex items-center rounded-full border border-zad-border bg-zad-frame p-0.5">
+                                    <button type="button" data-qty-step="-1" aria-label="Giảm số lượng {{ $item->product_title }}"
+                                            class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm font-bold text-zad-ink hover:text-zad-teal transition-colors">
+                                        −
+                                    </button>
+                                    <input id="cart-qty-{{ $item->id }}" type="number" name="quantity" value="{{ $item->quantity }}" min="1"
+                                           @if ($item->product) max="{{ max(1, $item->product->quantity) }}" @endif
+                                           class="w-11 border-0 bg-transparent py-1 text-center font-mono text-sm font-semibold tabular-nums focus:ring-0">
+                                    <button type="button" data-qty-step="1" aria-label="Tăng số lượng {{ $item->product_title }}"
+                                            class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm font-bold text-zad-ink hover:text-zad-teal transition-colors">
+                                        +
+                                    </button>
+                                </div>
+                                <noscript>
+                                    <button type="submit" class="rounded-full border border-zad-border bg-white px-3 py-1.5 text-xs font-semibold text-zad-ink">
+                                        Cập nhật
+                                    </button>
+                                </noscript>
+                            </form>
 
-    <!-- footer end -->
-    <div class="cpy_">
-        <p class="mx-auto">© 2021 All Rights Reserved By <a href="https://html.design/">Free Html Templates</a><br>
+                            <span data-line-total="{{ $item->id }}" class="hidden sm:inline-block min-w-[110px] text-right font-mono text-base font-bold text-zad-ink tabular-nums">
+                                @vnd($lineTotal)
+                            </span>
 
-            Distributed By <a href="https://themewagon.com/" target="_blank">ThemeWagon</a>
+                            <form action="{{ route('cart.remove', $item->id) }}" method="POST" data-ajax-cart="remove">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" aria-label="Xóa {{ $item->product_title }}"
+                                        class="rounded-full border border-red-200 bg-zad-accentSoft px-3.5 py-1.5 text-xs font-semibold text-zad-accent hover:bg-red-100 transition-colors">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
 
-        </p>
-    </div>
-    <!-- jQery -->
-    <script src="home/js/jquery-3.4.1.min.js"></script>
-    <!-- popper js -->
-    <script src="home/js/popper.min.js"></script>
-    <!-- bootstrap js -->
-    <script src="home/js/bootstrap.js"></script>
-    <!-- custom js -->
-    <script src="home/js/custom.js"></script>
-</body>
+            <aside class="lg:col-span-4 lg:sticky lg:top-24 rounded-[26px] bg-white p-6 sm:p-7 shadow-[0_2px_12px_rgba(15,23,42,0.05)] space-y-5">
+                <h2 class="text-lg font-bold text-zad-ink">Tóm tắt thanh toán</h2>
 
-</html>
+                <div class="space-y-3 border-t border-b border-zad-border py-4 text-sm">
+                    <div class="flex items-center justify-between text-zad-muted">
+                        <span>Tạm tính</span>
+                        <span data-cart-total class="font-mono tabular-nums">@vnd($totalprice)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-zad-muted">
+                        <span>Vận chuyển tiêu chuẩn</span>
+                        <span class="font-semibold text-zad-teal">Miễn phí</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 text-base font-bold text-zad-ink">
+                        <span>Tổng cộng</span>
+                        <span data-cart-total class="font-mono text-2xl text-zad-ink tabular-nums">@vnd($totalprice)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <form action="{{ route('order.cash') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full rounded-full bg-zad-ink px-5 py-3.5 text-sm font-semibold text-white hover:bg-zad-teal transition-colors">
+                            Đặt hàng COD (Thanh toán khi nhận)
+                        </button>
+                    </form>
+                    <a href="{{ route('order.stripe') }}" class="block w-full rounded-full border border-zad-border bg-zad-frame px-5 py-3.5 text-center text-sm font-semibold text-zad-ink hover:border-zad-ink transition-colors">
+                        Thanh toán bằng thẻ (Stripe)
+                    </a>
+                </div>
+            </aside>
+        </div>
+    @endif
+</div>
+@endsection
