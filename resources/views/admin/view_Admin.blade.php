@@ -1,128 +1,146 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.admin')
 
-<head>
-    <!-- Required meta tags -->
+@section('title', 'Quản lý tài khoản — The Zad')
 
-    <style>
-        .title_deg {
-            font-size: 25px;
-            padding-bottom: 40px;
-            width: 99%;
-        }
+@section('content')
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#0F172A]">Tài khoản &amp; Phân quyền</h1>
+        <p class="mt-1 text-sm text-[#64748B]">Quản lý người dùng và quyền quản trị (chặn tự xóa hoặc tự hạ quyền).</p>
+    </div>
 
-        .img_deg {
-            width: 150px !important;
-            height: 100px !important;
-            buser-radius: 0 !important;
-        }
-    </style>
-    @include('admin.css')
-</head>
+    <form action="{{ route('admin.users.search') }}" method="GET" class="flex flex-wrap gap-2 max-w-xl">
+        <label for="search_admin" class="sr-only">Tìm kiếm người dùng</label>
+        <input id="search_admin" type="search" name="search_admin" value="{{ request('search_admin') }}"
+               placeholder="Tìm theo tên, email hoặc số điện thoại..."
+               class="flex-1 min-w-[220px] rounded-full border border-zad-adminBorder bg-white px-4 py-2 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:ring-0">
+        <button type="submit" class="rounded-full bg-[#0F172A] px-5 py-2 text-sm font-semibold text-white hover:bg-zad-adminTeal transition-colors">
+            Tìm kiếm
+        </button>
+    </form>
 
-<body>
-    <div class="container-scroller">
-        <!-- partial:partials/_sidebar.html -->
-        @include('admin.sidebar')
-        <!-- partial -->
-        @include('admin.header')
-        <!-- partial -->
-        <div class="main-panel">
-            <div class="content-wrapper">
-                <h1 class="title_deg text-center">Quản lý người dùng</h1>
-                <div style="margin-left: 450px;padding-bottom: 30px">
-                    <form action="{{ url('search_admin') }}" method="GET">
-                        @csrf
-                        <input type="text" style="width: 450px; color: black" name="search_admin"
-                            placeholder="Tìm kiếm cái gì đó ở đây">
-                        <input type="submit" value="Search_admin" id="" class="btn btn-primary">
-                    </form>
+    {{-- Mobile stacked user cards --}}
+    <div class="md:hidden space-y-3">
+        @forelse ($user as $account)
+            @php $isSelf = (int) $account->id === (int) Auth::id(); @endphp
+            <article class="rounded-2xl border border-zad-adminBorder bg-white p-4 shadow-[0_1px_8px_rgba(15,23,42,0.04)] space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-[#0F172A] truncate">
+                            {{ $account->name }}
+                            @if ($isSelf)
+                                <span class="ml-1 rounded-full bg-zad-adminTealSoft px-2 py-0.5 text-[10px] font-semibold text-zad-adminTealDark">Bạn</span>
+                            @endif
+                        </p>
+                        <p class="text-xs text-[#64748B] truncate">{{ $account->email }}</p>
+                    </div>
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $account->usertype == 1 ? 'bg-zad-adminTealSoft text-zad-adminTealDark' : 'bg-slate-100 text-[#64748B]' }}">
+                        {{ $account->usertype == 1 ? 'Admin' : 'Khách' }}
+                    </span>
                 </div>
-                <table class="table table-dark text-center">
-                    <thead class="thead-dark ">
-                        <tr>
-                            <th>Tên</th>
-                            <th>Email</th>
-                            <th>Địa chỉ</th>
-                            <th>Quyền</th>
-                            <th>Tình trạng email</th>
-                            <th>Số điện thoại</th>
-                            <th>Xóa</th>
-                            <th>Phân quyền</th>
+                <p class="text-xs text-[#64748B]">{{ $account->phone ?: 'Chưa cập nhật SĐT' }} · {{ $account->address ?: 'Chưa cập nhật địa chỉ' }}</p>
+                @if (!$isSelf)
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zad-adminBorder">
+                        <form action="{{ route('admin.users.change_role', $account->id) }}" method="POST"
+                              onsubmit="return confirm('Bạn có chắc muốn thay đổi quyền của người dùng này?')">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="rounded-full border border-zad-adminBorder px-3 py-1.5 text-xs font-semibold text-[#0F172A]">
+                                {{ $account->usertype == 1 ? 'Đổi thành User' : 'Đổi thành Admin' }}
+                            </button>
+                        </form>
+                        <form action="{{ route('admin.users.destroy', $account->id) }}" method="POST"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-full border border-red-200 bg-[#FEE2E2] px-3 py-1.5 text-xs font-semibold text-[#DC2626]">Xóa</button>
+                        </form>
+                    </div>
+                @endif
+            </article>
+        @empty
+            <div class="rounded-2xl border border-zad-adminBorder bg-white p-8 text-center text-sm text-[#64748B]">Không tìm thấy tài khoản nào.</div>
+        @endforelse
+    </div>
 
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($user as $user)
-                            <tr>
-                                <td scope="row">{{ $user->name }}</td>
-                                <td>{{ $user->email }}</td>
-                                <td>{{ $user->address }}</td>
-                                <td>
-                                    @if ($user->usertype == 1)
-                                        Admin
-                                    @else
-                                        User
-                                    @endif
-
-                                </td>
-                                @if ($user->email_verified_at != null)
-                                    <td class="text-success">
-                                        Email đã được xác thực
-                                    </td>
-                                @else
-                                    <td class="text-danger">
-                                        Email chưa được xác thực
-                                    </td>
+    <div tabindex="0" role="region" aria-label="Bảng tài khoản người dùng" class="hidden md:block overflow-x-auto rounded-2xl border border-zad-adminBorder bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_rgba(15,23,42,0.04)]">
+        <table class="min-w-full divide-y divide-zad-adminBorder text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr>
+                    <th scope="col" class="px-5 py-3.5">Người dùng</th>
+                    <th scope="col" class="px-5 py-3.5">Liên hệ</th>
+                    <th scope="col" class="px-5 py-3.5">Vai trò</th>
+                    <th scope="col" class="px-5 py-3.5">Email</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zad-adminBorder">
+                @forelse ($user as $account)
+                    @php $isSelf = (int) $account->id === (int) Auth::id(); @endphp
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3.5">
+                            <p class="font-semibold text-[#0F172A]">
+                                {{ $account->name }}
+                                @if ($isSelf)
+                                    <span class="ml-1 rounded-full bg-zad-adminTealSoft px-2 py-0.5 text-[11px] font-semibold text-zad-adminTealDark">Bạn</span>
                                 @endif
-                                <td>{{ $user->phone }}</td>
+                            </p>
+                            <p class="text-xs text-[#64748B]">{{ $account->email }}</p>
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-[#64748B]">
+                            <p>{{ $account->phone ?: 'Chưa cập nhật SĐT' }}</p>
+                            <p>{{ $account->address ?: 'Chưa cập nhật địa chỉ' }}</p>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            @if ($account->usertype == 1)
+                                <span class="inline-flex rounded-full bg-zad-adminTealSoft text-zad-adminTealDark px-2.5 py-0.5 text-xs font-semibold">Admin</span>
+                            @else
+                                <span class="inline-flex rounded-full bg-slate-100 text-[#64748B] px-2.5 py-0.5 text-xs font-medium">Khách hàng</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3.5">
+                            @if ($account->email_verified_at !== null)
+                                <span class="text-xs font-semibold text-[#16A34A]">Đã xác thực</span>
+                            @else
+                                <span class="text-xs font-semibold text-amber-700">Chưa xác thực</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            @if ($isSelf)
+                                <span class="text-xs text-[#94A3B8]">Tài khoản đang đăng nhập</span>
+                            @else
+                                <div class="inline-flex items-center gap-2">
+                                    <form action="{{ route('admin.users.change_role', $account->id) }}" method="POST"
+                                          onsubmit="return confirm('Bạn có chắc muốn thay đổi quyền của người dùng này?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="rounded-full border border-zad-adminBorder px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-zad-adminTeal">
+                                            {{ $account->usertype == 1 ? 'Chuyển thành User' : 'Chuyển thành Admin' }}
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.users.destroy', $account->id) }}" method="POST"
+                                          onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="rounded-full border border-red-200 bg-[#FEE2E2] px-3.5 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-red-200/70">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-5 py-10 text-center text-sm text-[#64748B]">Không tìm thấy tài khoản nào.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-
-                                <td>
-                                    <a onclick="return confirm('Bạn có chắc muốn xóa Danh Mục này')"
-                                        href="{{ url('delete_user', $user->id) }}" class="btn btn-danger">Delete</a>
-                                </td>
-                                @if ($user->usertype == 1)
-                                    <td class="text-center">
-                                        <a onclick="return confirm('Bạn có chắc muốn đổi quyền người dùng này')"
-                                            href="{{ url('chagne_rosle', $user->id) }}" class="btn btn-success  ">Chuyển
-                                            thành User</a>
-                                    </td>
-                                @else
-                                    <td class="text-center">
-                                        <a onclick="return confirm('Bạn có chắc muốn đổi quyền người dùng này')"
-                                            href="{{ url('chagne_rosle', $user->id) }}" class="btn btn-success  ">Chuyển
-                                            thành Admin</a>
-                                    </td>
-                                @endif
-                            </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8">Không tìm thấy dữ liệu</td>
-                                </tr>
-                            @endforelse
-                            <tr>
-                                <td scope="row"></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-
-
-                            </tr </tbody>
-                    </table>
-                </div>
-
-            </div>
-
-            <!-- container-scroller -->
-            <!-- plugins:js -->
-
-            @include('admin.script')
-    </body>
-
-    </html>
+    @if (method_exists($user, 'links'))
+        <div>{{ $user->withQueryString()->links() }}</div>
+    @endif
+</div>
+@endsection
