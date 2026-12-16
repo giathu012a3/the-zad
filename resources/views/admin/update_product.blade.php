@@ -1,115 +1,98 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.admin')
 
-<head>
-    <!-- Required meta tags -->
-    @include('admin.css')
+@section('title', 'Cập nhật sản phẩm — The Zad')
 
-    <style>
-        .div_center {
-            text-align: center;
-            padding-top: 40px;
-        }
+@section('content')
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#0F172A]">Cập nhật sản phẩm</h1>
+        <p class="mt-1 text-sm text-[#64748B]">{{ $product->title }}</p>
+    </div>
 
-        .font_size {
-            font-size: 44px;
-            padding-bottom: 40px;
-        }
+    <form action="{{ route('admin.product.update', $product->id) }}" method="POST" enctype="multipart/form-data"
+          x-data="{ previewUrl: '{{ $product->image ? asset('product/' . $product->image) : '' }}' }"
+          class="grid gap-6 lg:grid-cols-12 items-start">
+        @csrf
 
-        .text_color {
-            color: #000;
-        }
+        <div class="lg:col-span-8 rounded-2xl border border-zad-adminBorder bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_rgba(15,23,42,0.04)] space-y-5">
+            <h2 class="text-base font-bold text-[#0F172A]">Thông tin sản phẩm</h2>
 
-        label {
-            display: inline-block;
-            width: 200px;
-        }
+            <div>
+                <label for="title" class="block text-sm font-semibold text-[#0F172A] mb-1">Tên sản phẩm</label>
+                <input id="title" type="text" name="title" value="{{ old('title', $product->title) }}" required
+                       class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">
+            </div>
 
-        .div_desgin {
-            padding-bottom: 12px
-        }
-    </style>
-</head>
+            <div>
+                <label for="description" class="block text-sm font-semibold text-[#0F172A] mb-1">Mô tả sản phẩm</label>
+                <textarea id="description" name="description" rows="5" required
+                          class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">{{ old('description', $product->description) }}</textarea>
+            </div>
 
-<body>
-    <div class="container-scroller">
-        <!-- partial:partials/_sidebar.html -->
-        @include('admin.sidebar')
-        <!-- partial -->
-        @include('admin.header')
-        <!-- partial -->
-        <div class="main-panel">
-            <div class="content-wrapper">
-                @if (session()->has('message'))
-                    <div class="alert alert-success">
-                        <button class="close" data-dismiss="alert" aria-hidden="true">
-                            x
-                        </button>
-                        {{ session()->get('message') }}
-                    </div>
-                @endif
-                <div class="div_center">
-                    <h1 class="font_size">Cập Nhật sản phẩm</h1>
-                    <form action="{{ url('/update_product_confirm',$product->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="div_desgin">
-                            <label for="">Tên sản phẩm:</label>
-                            <input type="text" name="title" class="text_color" id=""
-                                placeholder="Nhập tên sản phẩm" aria-describedby="helpId" required="" value="{{ $product->title }}">
-                        </div>
-                        <div class="div_desgin">
-                            <label for="">Mô tả sản phẩm:</label>
-                            <input type="text" name="description" class="text_color" id=""
-                                placeholder="Viết Mô tả sản phẩm" aria-describedby="helpId" required="" value="{{ $product->description }}">
-                        </div>
-                        <div class="div_desgin">
-                            <label for="">Giá sản phẩm:</label>
-                            <input type="number" name="price" class="text_color" id=""
-                                placeholder="Nhập giá sản phẩm" aria-describedby="helpId" required="" value="{{ $product->price }}">
-                        </div>
-                        <div class="div_desgin">
-                            <label for="">Giảm giá:</label>
-                            <input type="number" name="dis_price" class="text_color" id=""
-                                placeholder="Nhập giá giảm của sản phẩm" aria-describedby="helpId"  value="{{ $product->discount_price }}">
-                        </div>
-                        <div class="div_desgin">
-                            <label for="">Số lượng sản phẩm:</label>
-                            <input type="number" min="0" name="quantity" class="text_color" id=""
-                                placeholder="Nhập số lượng sản phẩm" aria-describedby="helpId" required="" value="{{ $product->quantity }}">
-                        </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="price" class="block text-sm font-semibold text-[#0F172A] mb-1">Giá gốc (VNĐ)</label>
+                    <input id="price" type="number" min="0" name="price" value="{{ old('price', $product->price) }}" required
+                           class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 font-mono text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">
+                </div>
 
-                        <div class="div_desgin">
-                            <label for="">Danh mục sản phẩm:</label>
-                            <select class="text_color" name="category" id="" required="" ">
-                                <option value="{{ $product->category }}" selected>{{ $product->category }}</option>
-                                @foreach ($category as $item)
-                                <option value="{{ $item->category_name }}">{{ $item->category_name }}</option>
-                            @endforeach
-                            </select>
-                        </div>
-
-                        <div class="div_desgin">
-                            <label for="">Ảnh sản phẩm:</label>
-                            <img style="margin: auto" src="/product/{{ $product->image }}" height="100px" width="100px" alt="">
-                        </div>
-                        <div class="div_desgin">
-                            <label for="">Chọn Ảnh sản phẩm:</label>
-                            <input type="file" name="image" >
-                        </div>
-                        <div class="div_desgin">
-                            <input type="submit" value="Cập Nhật sản phẩm" class="btn btn-primary">
-                        </div>
-                    </form>
+                <div>
+                    <label for="dis_price" class="block text-sm font-semibold text-[#0F172A] mb-1">Giá khuyến mãi (VNĐ)</label>
+                    <input id="dis_price" type="number" min="0" name="dis_price" value="{{ old('dis_price', $product->discount_price) }}"
+                           class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 font-mono text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">
                 </div>
             </div>
 
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="quantity" class="block text-sm font-semibold text-[#0F172A] mb-1">Số lượng tồn kho</label>
+                    <input id="quantity" type="number" min="0" name="quantity" value="{{ old('quantity', $product->quantity) }}" required
+                           class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 font-mono text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">
+                </div>
+
+                <div>
+                    <label for="category" class="block text-sm font-semibold text-[#0F172A] mb-1">Danh mục</label>
+                    <select id="category" name="category" required
+                            class="w-full rounded-xl border border-zad-adminBorder bg-zad-adminBg px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:bg-white focus:ring-0">
+                        @foreach ($category as $item)
+                            <option value="{{ $item->category_name }}" {{ old('category', $product->category) === $item->category_name ? 'selected' : '' }}>
+                                {{ $item->category_name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- container-scroller -->
-    <!-- plugins:js -->
+        <aside class="lg:col-span-4 rounded-2xl border border-zad-adminBorder bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_rgba(15,23,42,0.04)] space-y-5">
+            <div>
+                <h2 class="text-base font-bold text-[#0F172A]">Ảnh sản phẩm &amp; Cập nhật</h2>
+                <p class="mt-1 text-xs text-[#64748B]">Thay ảnh mới nếu muốn (JPG, PNG, GIF, WEBP).</p>
+            </div>
 
-    @include('admin.script')
-</body>
+            <div class="aspect-square overflow-hidden rounded-2xl border border-zad-adminBorder bg-zad-adminBg flex items-center justify-center">
+                <template x-if="previewUrl">
+                    <img :src="previewUrl" alt="{{ $product->title }}" class="h-full w-full object-cover">
+                </template>
+                <p x-show="!previewUrl" class="text-xs text-[#94A3B8]">Chưa có ảnh sản phẩm</p>
+            </div>
 
-</html>
+            <div>
+                <label for="image" class="sr-only">Thay ảnh mới (tùy chọn)</label>
+                <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp"
+                       @change="const f = $event.target.files[0]; if (f) { previewUrl = URL.createObjectURL(f); }"
+                       class="block w-full text-xs text-[#64748B] file:mr-3 file:rounded-full file:border-0 file:bg-zad-adminTealSoft file:px-4 file:py-2 file:text-xs file:font-semibold file:text-zad-adminTealDark hover:file:bg-zad-adminTealLight">
+            </div>
+
+            <div class="pt-2 space-y-2.5">
+                <button type="submit" class="w-full rounded-full bg-zad-adminTeal px-6 py-2.5 text-sm font-semibold text-white hover:bg-zad-adminTealDark transition-colors">
+                    Cập nhật sản phẩm
+                </button>
+                <a href="{{ route('admin.product.index') }}" class="block w-full rounded-full border border-zad-adminBorder px-5 py-2.5 text-center text-sm font-medium text-[#64748B] hover:text-[#0F172A] transition-colors">
+                    Quay lại
+                </a>
+            </div>
+        </aside>
+    </form>
+</div>
+@endsection
