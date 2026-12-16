@@ -1,11 +1,29 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }" class="bg-white/90 backdrop-blur-md border-b border-black/[0.06]">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
-            <div class="flex">
+            <div class="flex items-center">
+                <!-- Logo -->
+                <div class="shrink-0 flex items-center">
+                    <a href="{{ route('home') }}" class="flex items-center shrink-0">
+                        <x-application-logo mark-class="h-8 w-8 shrink-0" text-class="text-base font-extrabold tracking-[-0.03em] text-zad-ink" />
+                    </a>
+                </div>
 
-
-
+                <!-- Navigation Links -->
+                <div class="hidden space-x-6 sm:-my-px sm:ml-8 sm:flex">
+                    <x-nav-link href="{{ route('home') }}" :active="request()->routeIs('home')">
+                        Cửa hàng
+                    </x-nav-link>
+                    <x-nav-link href="{{ route('order.show') }}" :active="request()->routeIs('order.show')">
+                        Đơn hàng của tôi
+                    </x-nav-link>
+                    @if (Auth::user()->usertype == '1')
+                        <x-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')">
+                            Quản trị
+                        </x-nav-link>
+                    @endif
+                </div>
             </div>
 
             <div class="hidden sm:flex sm:items-center sm:ml-6">
@@ -83,11 +101,15 @@
                         <x-slot name="content">
                             <!-- Account Management -->
                             <div class="block px-4 py-2 text-xs text-gray-400">
-                                {{ __('Manage Account') }}
+                                Tài khoản
                             </div>
 
                             <x-dropdown-link href="{{ route('profile.show') }}">
-                                {{ __('Profile') }}
+                                Hồ sơ
+                            </x-dropdown-link>
+
+                            <x-dropdown-link href="{{ route('order.show') }}">
+                                Đơn hàng của tôi
                             </x-dropdown-link>
 
                             @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
@@ -104,7 +126,7 @@
 
                                 <x-dropdown-link href="{{ route('logout') }}"
                                          @click.prevent="$root.submit();">
-                                    {{ __('Log Out') }}
+                                    Đăng xuất
                                 </x-dropdown-link>
                             </form>
                         </x-slot>
@@ -127,9 +149,17 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
+            <x-responsive-nav-link href="{{ route('home') }}" :active="request()->routeIs('home')">
+                Cửa hàng
             </x-responsive-nav-link>
+            <x-responsive-nav-link href="{{ route('order.show') }}" :active="request()->routeIs('order.show')">
+                Đơn hàng của tôi
+            </x-responsive-nav-link>
+            @if (Auth::user()->usertype == '1')
+                <x-responsive-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')">
+                    Quản trị
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
@@ -150,7 +180,7 @@
             <div class="mt-3 space-y-1">
                 <!-- Account Management -->
                 <x-responsive-nav-link href="{{ route('profile.show') }}" :active="request()->routeIs('profile.show')">
-                    {{ __('Profile') }}
+                    Hồ sơ
                 </x-responsive-nav-link>
 
                 @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
@@ -165,7 +195,7 @@
 
                     <x-responsive-nav-link href="{{ route('logout') }}"
                                    @click.prevent="$root.submit();">
-                        {{ __('Log Out') }}
+                        Đăng xuất
                     </x-responsive-nav-link>
                 </form>
 
