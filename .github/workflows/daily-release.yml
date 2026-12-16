@@ -1,0 +1,60 @@
+name: Daily Staged Release
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # 09:00 Asia/Ho_Chi_Minh daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-next-day:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Advance main by one staged commit
+        run: |
+          set -euo pipefail
+
+          git config user.name "Nguyen Za Thu"
+          git config user.email "nguyengiathu24052004@gmail.com"
+
+          git fetch origin main
+          if [ -z "$(git ls-remote --heads origin release/the-zad-7day)" ]; then
+            echo "No release/the-zad-7day branch found. All milestones released."
+            exit 0
+          fi
+
+          git fetch origin release/the-zad-7day
+          NEXT=$(git rev-list --reverse origin/main..origin/release/the-zad-7day | head -n 1 || true)
+
+          if [ -z "$NEXT" ]; then
+            echo "No remaining commits to release. Cleaning up staging branch."
+            git push origin --delete release/the-zad-7day
+            exit 0
+          fi
+
+          git checkout main
+          git cherry-pick "$NEXT"
+
+          NOW="$(date -Iseconds)"
+          GIT_AUTHOR_DATE="$NOW" GIT_COMMITTER_DATE="$NOW" git commit --amend --no-edit --date="$NOW"
+          git push origin main
+
+          git checkout -B release/the-zad-7day origin/release/the-zad-7day
+          git rebase --onto main "$NEXT" release/the-zad-7day
+
+          REMAINING=$(git rev-list --count main..release/the-zad-7day)
+          if [ "$REMAINING" -eq 0 ]; then
+            echo "Final milestone released! Deleting release/the-zad-7day."
+            git push origin --delete release/the-zad-7day
+          else
+            echo "Remaining milestones queued: $REMAINING"
+            git push --force-with-lease origin release/the-zad-7day
+          fi
