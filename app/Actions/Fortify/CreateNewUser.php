@@ -20,10 +20,11 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
 
-        //Xacs thuwc
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:255'],
             'password' => $this->passwordRules(),
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
@@ -31,8 +32,8 @@ class CreateNewUser implements CreatesNewUsers
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],
-            'phone' => $input['phone'],
-            'address' => $input['address'],
+            'phone' => $input['phone'] ?? null,
+            'address' => $input['address'] ?? null,
             'password' => Hash::make($input['password']),
         ]);
     }
