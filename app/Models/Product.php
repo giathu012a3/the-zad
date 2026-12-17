@@ -19,6 +19,26 @@ class Product extends Model
         'discount_price',
     ];
 
+    protected $casts = [
+        'quantity' => 'integer',
+        'price' => 'integer',
+        'discount_price' => 'integer',
+    ];
+
+    public function effectivePrice(): int
+    {
+        if ($this->discount_price !== null && $this->discount_price > 0 && $this->discount_price < $this->price) {
+            return (int) $this->discount_price;
+        }
+
+        return (int) $this->price;
+    }
+
+    public function hasDiscount(): bool
+    {
+        return $this->discount_price !== null && $this->discount_price > 0 && $this->discount_price < $this->price;
+    }
+
     public function categoryRelation()
     {
         return $this->belongsTo(Category::class, 'category', 'category_name');
@@ -46,7 +66,14 @@ class Product extends Model
 
     public function scopeSearch($query, $text)
     {
-        return $query->where('title', 'LIKE', "%$text%")
-                     ->orWhere('category', 'LIKE', "%$text%");
+        $term = trim((string) $text);
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($term) {
+            $q->where('title', 'LIKE', "%{$term}%")
+              ->orWhere('category', 'LIKE', "%{$term}%");
+        });
     }
 }
