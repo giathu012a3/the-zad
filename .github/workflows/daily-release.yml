@@ -2,7 +2,9 @@ name: Daily Staged Release
 
 on:
   schedule:
-    - cron: '0 2 * * *' # 09:00 Asia/Ho_Chi_Minh daily
+    - cron: '23 2 * * *'  # 09:23 Asia/Ho_Chi_Minh primary
+    - cron: '47 7 * * *'  # 14:47 Asia/Ho_Chi_Minh backup 1
+    - cron: '19 13 * * *' # 20:19 Asia/Ho_Chi_Minh backup 2
   workflow_dispatch:
 
 permissions:
@@ -26,6 +28,14 @@ jobs:
           git config user.email "nguyengiathu24052004@gmail.com"
 
           git fetch origin main
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            TODAY_VN=$(TZ="Asia/Ho_Chi_Minh" date +%Y-%m-%d)
+            TODAY_COMMITS=$(git log origin/main --since="${TODAY_VN}T00:00:00+07:00" --grep='^ci(release):' --invert-grep --format=%H)
+            if [ -n "$TODAY_COMMITS" ]; then
+              echo "Already released batch for ${TODAY_VN} (Asia/Ho_Chi_Minh). Skipping backup trigger."
+              exit 0
+            fi
+          fi
           if [ -z "$(git ls-remote --heads origin release/the-zad-7day)" ]; then
             echo "No release/the-zad-7day branch found. All milestones released."
             exit 0
