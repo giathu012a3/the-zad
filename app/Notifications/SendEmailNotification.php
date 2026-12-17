@@ -41,12 +41,20 @@ class SendEmailNotification extends Notification
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-                    ->greeting($this->details['greeting'])
-                    ->line($this->details['firstline'])
-                    ->line($this->details['body'])
-                    ->action($this->details['button'], $this->details['url'])
-                    ->line($this->details['lastline']);
+        $mail = (new MailMessage)
+            ->greeting($this->details['greeting'])
+            ->line($this->details['firstline'])
+            ->line($this->details['body']);
+
+        if (!empty($this->details['button']) && !empty($this->details['url'])) {
+            $mail->action($this->details['button'], $this->details['url']);
+        }
+
+        if (!empty($this->details['lastline'])) {
+            $mail->line($this->details['lastline']);
+        }
+
+        return $mail;
     }
 
     /**
