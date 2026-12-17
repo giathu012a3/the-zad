@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->nullable();
             $table->longText('comments')->nullable();
-            $table->string('user_id')->nullable();
+            $table->unsignedBigInteger('user_id')->index();
             $table->timestamps();
         });
     }

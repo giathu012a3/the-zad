@@ -16,10 +16,10 @@ return new class extends Migration
         Schema::create('reply__comment_products', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->string('comments_product_id')->nullable();
-            $table->string('reyly')->nullable();
-            $table->string('user_id')->nullable();
-            $table->string('product_id')->nullable();
+            $table->unsignedBigInteger('comments_product_id')->index();
+            $table->text('reyly')->nullable();
+            $table->unsignedBigInteger('user_id')->index();
+            $table->unsignedBigInteger('product_id')->index();
             $table->timestamps();
         });
     }

@@ -16,10 +16,9 @@ return new class extends Migration
         Schema::create('replies', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->string('comments_id')->nullable();
-            $table->string('reyly')->nullable();
-            $table->string('user_id')->nullable();
-
+            $table->unsignedBigInteger('comments_id')->index();
+            $table->text('reyly')->nullable();
+            $table->unsignedBigInteger('user_id')->index();
             $table->timestamps();
         });
     }
