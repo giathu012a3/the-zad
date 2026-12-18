@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SendOrderEmailRequest;
 use App\Models\Order;
 use App\Notifications\SendEmailNotification;
 use Illuminate\Http\Request;
@@ -13,19 +14,24 @@ class OrderController extends Controller
 {
     public function index()
     {
-        $order = Order::orderBy('id', 'desc')->get();
+        $order = Order::latest('id')->paginate(15);
         return view('admin.order', compact('order'));
     }
 
     public function delivered($id)
     {
         $order = Order::findOrFail($id);
+
+        if ($order->delivery_status === Order::STATUS_CANCELLED) {
+            return redirect()->back()->with('error', 'Không thể đánh dấu đã giao đối với đơn hàng đã bị hủy.');
+        }
+
         $order->update([
-            'delivery_status' => 'Đã giao hàng',
-            'payment_status' => 'Đã thanh toán',
+            'delivery_status' => Order::STATUS_DELIVERED,
+            'payment_status' => Order::PAYMENT_PAID,
         ]);
 
-        return redirect()->back();
+        return redirect()->back()->with('message', 'Đã cập nhật trạng thái giao hàng.');
     }
 
     public function printPdf($id)
@@ -42,31 +48,28 @@ class OrderController extends Controller
         return view('admin.email_info', compact('order'));
     }
 
-    public function sendUserEmail(Request $request, $id)
+    public function sendUserEmail(SendOrderEmailRequest $request, $id)
     {
         $order = Order::findOrFail($id);
 
-        $details = [
-            'greeting' => $request->greeting,
-            'firstline' => $request->firstline,
-            'body' => $request->body,
-            'button' => $request->button,
-            'url' => $request->url,
-            'lastline' => $request->lastline,
-        ];
+        $details = $request->validated();
 
         Notification::send($order, new SendEmailNotification($details));
 
-        return redirect()->back();
+        return redirect()->back()->with('message', 'Đã gửi email thông báo đơn hàng thành công.');
     }
 
     public function search(Request $request)
     {
-        $searchText = $request->search;
-        $order = Order::where('name', 'LIKE', "%$searchText%")
-            ->orWhere('phone', 'LIKE', "%$searchText%")
-            ->orWhere('product_title', 'LIKE', "%$searchText%")
-            ->get();
+        $searchText = trim((string) $request->search);
+        $order = Order::when($searchText !== '', function ($q) use ($searchText) {
+                $q->where('name', 'LIKE', "%{$searchText}%")
+                  ->orWhere('phone', 'LIKE', "%{$searchText}%")
+                  ->orWhere('product_title', 'LIKE', "%{$searchText}%");
+            })
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.order', compact('order'));
     }

@@ -14,17 +14,21 @@ class DashboardController extends Controller
         $total_product = Product::count();
         $total_order = Order::count();
         $total_user = User::count();
-        $total_revenue = Order::sum('price');
+        $total_revenue = (int) Order::notCancelled()->sum('price');
+        $paid_revenue = (int) Order::paid()->notCancelled()->sum('price');
         $total_delivered = Order::delivered()->count();
         $total_processing = Order::pending()->count();
+        $total_cancelled = Order::cancelled()->count();
 
         return view('admin.home', compact(
             'total_product',
             'total_order',
             'total_user',
             'total_revenue',
+            'paid_revenue',
             'total_delivered',
-            'total_processing'
+            'total_processing',
+            'total_cancelled'
         ));
     }
 }

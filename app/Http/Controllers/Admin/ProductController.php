@@ -8,12 +8,14 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
     public function index()
     {
-        $products = Product::all();
+        $products = Product::latest('id')->paginate(15);
         return view('admin.show_product', compact('products'));
     }
 
@@ -25,13 +27,13 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request)
     {
-        $product = new Product($request->validated());
+        $data = $request->validated();
+        unset($data['image'], $data['dis_price']);
+
+        $product = new Product($data);
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imagename = time() . '.' . $image->getClientOriginalExtension();
-            $image->move('product', $imagename);
-            $product->image = $imagename;
+            $product->image = $this->storeImage($request->file('image'));
         }
 
         $product->discount_price = $request->dis_price;
@@ -50,13 +52,15 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, $id)
     {
         $product = Product::findOrFail($id);
-        $product->fill($request->validated());
+        $oldImage = $product->image;
+
+        $data = $request->validated();
+        unset($data['image'], $data['dis_price']);
+        $product->fill($data);
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imagename = time() . '.' . $image->getClientOriginalExtension();
-            $image->move('product', $imagename);
-            $product->image = $imagename;
+            $product->image = $this->storeImage($request->file('image'));
+            $this->deleteImageIfUnused($oldImage, $product->id);
         }
 
         $product->discount_price = $request->dis_price;
@@ -68,15 +72,47 @@ class ProductController extends Controller
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
+        $oldImage = $product->image;
+        $productId = $product->id;
         $product->delete();
+
+        $this->deleteImageIfUnused($oldImage, $productId);
 
         return redirect()->back()->with('message', 'Xóa Sản phẩm thành công');
     }
 
+    private function storeImage(UploadedFile $image): string
+    {
+        $imagename = Str::uuid() . '.' . $image->extension();
+        $image->move(public_path('product'), $imagename);
+
+        return $imagename;
+    }
+
+    private function deleteImageIfUnused(?string $filename, int $excludeProductId): void
+    {
+        if (empty($filename)) {
+            return;
+        }
+
+        $stillReferenced = Product::where('image', $filename)
+            ->where('id', '!=', $excludeProductId)
+            ->exists();
+
+        if ($stillReferenced) {
+            return;
+        }
+
+        $path = public_path('product/' . basename($filename));
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+
     public function search(Request $request)
     {
-        $searchText = $request->search_products;
-        $products = Product::search($searchText)->get();
+        $searchText = trim((string) $request->search_products);
+        $products = Product::search($searchText)->latest('id')->paginate(15)->withQueryString();
 
         return view('admin.show_product', compact('products'));
     }

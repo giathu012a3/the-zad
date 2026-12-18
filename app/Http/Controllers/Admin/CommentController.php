@@ -12,13 +12,13 @@ class CommentController extends Controller
 {
     public function comments()
     {
-        $comment = Comment::orderBy('id', 'desc')->paginate(10);
+        $comment = Comment::latest('id')->paginate(15);
         return view('admin.Comment', compact('comment'));
     }
 
     public function productComments()
     {
-        $comment = Comment_product::orderBy('id', 'desc')->paginate(10);
+        $comment = Comment_product::with('product')->latest('id')->paginate(15);
         $product = Product::all();
         return view('admin.Comment_product', compact('comment', 'product'));
     }
@@ -41,11 +41,15 @@ class CommentController extends Controller
 
     public function searchComment(Request $request)
     {
-        $searchText = $request->search_comment;
-        $comment = Comment::where('name', 'LIKE', "%$searchText%")
-            ->orWhere('comments', 'LIKE', "%$searchText%")
-            ->orWhere('created_at', 'LIKE', "%$searchText%")
-            ->get();
+        $searchText = trim((string) $request->search_comment);
+        $comment = Comment::when($searchText !== '', function ($q) use ($searchText) {
+                $q->where('name', 'LIKE', "%{$searchText}%")
+                  ->orWhere('comments', 'LIKE', "%{$searchText}%")
+                  ->orWhere('created_at', 'LIKE', "%{$searchText}%");
+            })
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.Comment', compact('comment'));
     }
@@ -53,17 +57,22 @@ class CommentController extends Controller
     public function searchProductComment(Request $request)
     {
         $product = Product::all();
-        $searchText = $request->search_comment_product;
+        $searchText = trim((string) $request->search_comment_product);
 
-        $comment = Comment_product::where(function ($query) use ($searchText) {
-                $query->where('name', 'LIKE', "%$searchText%")
-                    ->orWhere('comments', 'LIKE', "%$searchText%")
-                    ->orWhere('created_at', 'LIKE', "%$searchText%");
+        $comment = Comment_product::with('product')
+            ->when($searchText !== '', function ($q) use ($searchText) {
+                $q->where(function ($query) use ($searchText) {
+                    $query->where('name', 'LIKE', "%{$searchText}%")
+                        ->orWhere('comments', 'LIKE', "%{$searchText}%")
+                        ->orWhere('created_at', 'LIKE', "%{$searchText}%");
+                })
+                ->orWhereHas('product', function ($query) use ($searchText) {
+                    $query->where('title', 'LIKE', "%{$searchText}%");
+                });
             })
-            ->orWhereHas('product', function($query) use ($searchText) {
-                $query->where('title', 'LIKE', "%$searchText%");
-            })
-            ->get();
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.Comment_product', compact('comment', 'product'));
     }
