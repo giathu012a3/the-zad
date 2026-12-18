@@ -15,10 +15,6 @@ class CommentController extends Controller
 {
     public function addComment(StoreCommentRequest $request)
     {
-        if (!Auth::check()) {
-            return redirect('login');
-        }
-
         Comment::create([
             'name' => Auth::user()->name,
             'user_id' => Auth::id(),
@@ -30,10 +26,6 @@ class CommentController extends Controller
 
     public function addProductComment(StoreCommentRequest $request, $id)
     {
-        if (!Auth::check()) {
-            return redirect('login');
-        }
-
         Comment_product::create([
             'name' => Auth::user()->name,
             'user_id' => Auth::id(),
@@ -46,10 +38,6 @@ class CommentController extends Controller
 
     public function addReply(StoreReplyRequest $request)
     {
-        if (!Auth::check()) {
-            return redirect('login');
-        }
-
         Reply::create([
             'name' => Auth::user()->name,
             'user_id' => Auth::id(),
@@ -62,10 +50,6 @@ class CommentController extends Controller
 
     public function addReplyProduct(StoreReplyRequest $request, $id)
     {
-        if (!Auth::check()) {
-            return redirect('login');
-        }
-
         Reply_Comment_product::create([
             'name' => Auth::user()->name,
             'user_id' => Auth::id(),

@@ -6,15 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Comment_product;
 use App\Models\Product;
-use App\Models\Reply_Comment_product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     public function viewAll()
     {
-        $product = Product::paginate(9);
-        $categories = Category::all();
+        $product = Product::latest('id')->paginate(9);
+        $categories = Category::orderBy('category_name')->get();
 
         return view('home.view_all_product', compact('product', 'categories'));
     }
@@ -22,28 +21,30 @@ class ProductController extends Controller
     public function details($id)
     {
         $product = Product::findOrFail($id);
-        $comment_product = Comment_product::orderBy('id', 'desc')->paginate(4);
-        $reply = Reply_Comment_product::all();
-        $categories = Category::all();
+        $comment_product = Comment_product::with('replies')
+            ->where('product_id', $product->id)
+            ->latest('id')
+            ->paginate(6);
+        $reply = $comment_product->getCollection()->flatMap->replies;
 
-        return view('home.product_details', compact('product', 'comment_product', 'reply', 'categories'));
+        return view('home.product_details', compact('product', 'comment_product', 'reply'));
     }
 
     public function search(Request $request)
     {
-        $searchText = $request->search;
-        $product = Product::search($searchText)->paginate(10);
-        $categories = Category::all();
+        $searchText = trim((string) $request->search);
+        $search_text = $searchText;
+        $product = Product::search($searchText)->latest('id')->paginate(9)->withQueryString();
 
-        return view('home.view_search_product', compact('product', 'categories', 'searchText'));
+        return view('home.view_search_product', compact('product', 'searchText', 'search_text'));
     }
 
     public function viewByCategory($id)
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('category_name')->get();
         $categori = Category::findOrFail($id);
         $categoriesName = $categori->category_name;
-        $product = Product::where('category', $categoriesName)->paginate(10);
+        $product = Product::where('category', $categoriesName)->latest('id')->paginate(9);
 
         return view('home.view_product_category', compact('product', 'categories', 'categoriesName'));
     }
