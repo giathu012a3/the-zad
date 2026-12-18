@@ -6,64 +6,94 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
-    public function createFromCart(User $user, string $paymentStatus)
+    public function validateCartStock(User $user): int
     {
-        $cartItems = Cart::where('user_id', $user->id)->get();
+        $cartItems = Cart::with('product')->where('user_id', $user->id)->get();
 
         if ($cartItems->isEmpty()) {
             throw new Exception('Giỏ hàng của bạn đang trống.');
         }
 
-        DB::transaction(function () use ($cartItems, $paymentStatus) {
-            foreach ($cartItems as $item) {
-                Order::create([
-                    'name' => $item->name,
-                    'email' => $item->email,
-                    'phone' => $item->phone,
-                    'address' => $item->address,
-                    'user_id' => $item->user_id,
-                    'product_title' => $item->product_title,
-                    'price' => $item->price,
-                    'quantity' => $item->quantity,
-                    'image' => $item->image,
-                    'product_id' => $item->product_id,
-                    'payment_status' => $paymentStatus,
-                    'delivery_status' => 'Đang Xử lý',
-                ]);
+        $total = 0;
+        foreach ($cartItems as $item) {
+            if (!$item->product) {
+                throw new Exception("Sản phẩm '{$item->product_title}' không còn tồn tại.");
+            }
+            if ($item->product->quantity < $item->quantity) {
+                throw new Exception("Sản phẩm '{$item->product->title}' chỉ còn {$item->product->quantity} sản phẩm trong kho.");
+            }
+            $total += $item->product->effectivePrice() * $item->quantity;
+        }
 
-                $product = Product::find($item->product_id);
-                if ($product) {
-                    $product->decrement('quantity', $item->quantity);
+        return (int) $total;
+    }
+
+    public function createFromCart(User $user, string $paymentStatus): void
+    {
+        DB::transaction(function () use ($user, $paymentStatus) {
+            $cartItems = Cart::where('user_id', $user->id)->lockForUpdate()->get();
+
+            if ($cartItems->isEmpty()) {
+                throw new Exception('Giỏ hàng của bạn đang trống.');
+            }
+
+            foreach ($cartItems as $item) {
+                $product = Product::where('id', $item->product_id)->lockForUpdate()->first();
+
+                if (!$product) {
+                    throw new Exception("Sản phẩm '{$item->product_title}' không còn tồn tại.");
                 }
 
+                if ($product->quantity < $item->quantity) {
+                    throw new Exception("Sản phẩm '{$product->title}' chỉ còn {$product->quantity} sản phẩm trong kho.");
+                }
+
+                $authoritativeLineTotal = $product->effectivePrice() * $item->quantity;
+
+                Order::create([
+                    'name' => $item->name ?: $user->name,
+                    'email' => $item->email ?: $user->email,
+                    'phone' => $item->phone ?: $user->phone,
+                    'address' => $item->address ?: $user->address,
+                    'user_id' => $user->id,
+                    'product_title' => $product->title,
+                    'price' => $authoritativeLineTotal,
+                    'quantity' => $item->quantity,
+                    'image' => $product->image,
+                    'product_id' => $product->id,
+                    'payment_status' => $paymentStatus,
+                    'delivery_status' => Order::STATUS_PENDING,
+                ]);
+
+                $product->decrement('quantity', $item->quantity);
                 $item->delete();
             }
         });
     }
 
-    public function cancel(int $orderId)
+    public function cancel(User $user, int $orderId): bool
     {
-        return DB::transaction(function () use ($orderId) {
-            $order = Order::find($orderId);
-            if (!$order) {
-                throw new Exception('Không tìm thấy đơn hàng.');
+        return DB::transaction(function () use ($user, $orderId) {
+            $order = Order::where('id', $orderId)
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->delivery_status !== Order::STATUS_PENDING) {
+                throw new Exception('Chỉ có thể hủy đơn hàng đang xử lý.');
             }
 
-            if ($order->delivery_status === 'Đơn hàng đã bị hủy') {
-                return false;
-            }
-
-            $product = Product::find($order->product_id);
+            $product = Product::where('id', $order->product_id)->lockForUpdate()->first();
             if ($product) {
                 $product->increment('quantity', $order->quantity);
             }
 
-            $order->delivery_status = 'Đơn hàng đã bị hủy';
+            $order->delivery_status = Order::STATUS_CANCELLED;
             return $order->save();
         });
     }
