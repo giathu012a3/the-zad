@@ -1,4 +1,13 @@
-<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {{ $attributes }}>
-  <path d="M11.395 44.428C4.557 40.198 0 32.632 0 24 0 10.745 10.745 0 24 0a23.891 23.891 0 0113.997 4.502c-.2 17.907-11.097 33.245-26.602 39.926z" fill="#6875F5"/>
-  <path d="M14.134 45.885A23.914 23.914 0 0024 48c13.255 0 24-10.745 24-24 0-3.516-.756-6.856-2.115-9.866-4.659 15.143-16.608 27.092-31.75 31.751z" fill="#6875F5"/>
+@props(['variant' => 'color'])
+
+<svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" {{ $attributes->merge(['class' => 'h-8 w-8']) }} aria-hidden="true">
+    @if ($variant === 'white')
+        <path fill="#FFFFFF" d="M 50.5 36 H 216 L 128.2 188 H 222 L 203.5 220 H 67.8 L 155.5 68 H 108 V 112.2 L 74 171.1 V 68 H 32 Z" />
+    @elseif ($variant === 'black')
+        <path fill="#111113" d="M 50.5 36 H 216 L 128.2 188 H 222 L 203.5 220 H 67.8 L 155.5 68 H 108 V 112.2 L 74 171.1 V 68 H 32 Z" />
+    @else
+        <path fill="#111113" d="M 50.5 36 H 216 L 197.5 68 H 108 V 112.2 L 74 171.1 V 68 H 32 Z" />
+        <path fill="#0F766E" d="M 155.5 68 H 197.5 L 128.2 188 H 86.3 Z" />
+        <path fill="#111113" d="M 86.3 188 H 222 L 203.5 220 H 67.8 Z" />
+    @endif
 </svg>
