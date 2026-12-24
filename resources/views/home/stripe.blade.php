@@ -1,197 +1,83 @@
-<!DOCTYPE html>
-<html>
-<head>
+@extends('layouts.shop')
 
-<base href="/public">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+@section('title', 'Thanh toán bằng thẻ — The Zad')
 
-    <!-- Basic -->
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <!-- Mobile Metas -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <!-- Site Metas -->
-    <meta name="keywords" content="" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <link rel="shortcut icon" href="images/favicon.png" type="">
-    <title>Phenix-Zakiel Shop</title>
-    <!-- bootstrap core css -->
-    <link rel="stylesheet" type="text/css" href="{{ asset('home/css/bootstrap.css') }}" />
-    <!-- font awesome style -->
-    <link href="{{ asset('home/css/font-awesome.min.css') }}" rel="stylesheet" />
-    <!-- Custom styles for this template -->
-    <link href="{{ asset('home/css/style.css') }}" rel="stylesheet" />
-    <!-- responsive style -->
-    <link href="{{ asset('home/css/responsive.css') }}" rel="stylesheet" />
-</head>
-<body>
-
-
-        @include('home.header')
-
-<div class="container-fluid">
-    <h1 style="text-align: center;padding: 40px;font-size: 40px;font-weight: bold">Sử dụng thẻ của bạn để thanh toán  - Tổng cộng ${{ $totalprice }}</h1>
-    
-    <div class="row">
-        <div class="col-md-6 col-md-offset-3">
-            <div class="panel panel-default credit-card-box">
-                <div class="panel-heading display-table" >
-                        <h3 class="panel-title" >Payment Details</h3>
-                </div>
-                <div class="panel-body">
-    
-                    @if (Session::has('success'))
-                        <div class="alert alert-success text-center">
-                            <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
-                            <p>{{ Session::get('success') }}</p>
-                        </div>
-                    @endif
-    
-                    <form 
-                            role="form" 
-                            action="{{ route('stripe.post',$totalprice) }}" 
-                            method="post" 
-                            class="require-validation"
-                            data-cc-on-file="false"
-                            data-stripe-publishable-key="{{ env('STRIPE_KEY') }}"
-                            id="payment-form">
-                        @csrf
-    
-                        <div class='form-row row'>
-                            <div class='col-xs-12 form-group required'>
-                                <label class='control-label'>Name on Card</label> <input
-                                    class='form-control' size='4' type='text'>
-                            </div>
-                        </div>
-    
-                        <div class='form-row row'>
-                            <div class='col-xs-12 form-group card required'>
-                                <label class='control-label'>Card Number</label> <input
-                                    autocomplete='off' class='form-control card-number' size='20'
-                                    type='text'>
-                            </div>
-                        </div>
-    
-                        <div class='form-row row'>
-                            <div class='col-xs-12 col-md-4 form-group cvc required'>
-                                <label class='control-label'>CVC</label> <input autocomplete='off'
-                                    class='form-control card-cvc' placeholder='ex. 311' size='4'
-                                    type='text'>
-                            </div>
-                            <div class='col-xs-12 col-md-4 form-group expiration required'>
-                                <label class='control-label'>Expiration Month</label> <input
-                                    class='form-control card-expiry-month' placeholder='MM' size='2'
-                                    type='text'>
-                            </div>
-                            <div class='col-xs-12 col-md-4 form-group expiration required'>
-                                <label class='control-label'>Expiration Year</label> <input
-                                    class='form-control card-expiry-year' placeholder='YYYY' size='4'
-                                    type='text'>
-                            </div>
-                        </div>
-    
-                        <div class='form-row row'>
-                            <div class='col-md-12 error form-group hide'>
-                                <div class='alert-danger alert'>Vui lòng sửa lỗi và nhập lại lần nữa.</div>
-                            </div>
-                        </div>
-    
-                        <div class="row">
-                            <div class="col-xs-12">
-                                <input class="btn btn-primary" type="submit">
-                                
-                            </div>
-                        </div>
-                            
-                    </form>
-                </div>
-            </div>        
-        </div>
+@section('content')
+<div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 pb-16 space-y-6">
+    <div class="pt-4 border-b border-zad-border pb-6">
+        <h1 class="text-3xl font-extrabold tracking-[-0.02em] text-zad-ink">Thanh toán bằng thẻ.</h1>
+        <p class="mt-1 text-sm text-zad-muted">Hỗ trợ thẻ Visa, Mastercard và JCB. Thông tin thẻ được mã hóa bảo mật.</p>
     </div>
-        
+
+    <div class="rounded-[26px] bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.05)] space-y-6">
+        <div class="rounded-2xl bg-zad-frame p-4 flex items-center justify-between">
+            <span class="text-sm font-medium text-zad-muted">Tổng thanh toán</span>
+            <span class="font-mono text-2xl font-bold text-zad-ink tabular-nums">@vnd($totalprice)</span>
+        </div>
+
+        @if (empty($stripeKey))
+            <div role="alert" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 space-y-3">
+                <p class="font-bold">Thanh toán thẻ hiện đang tạm bảo trì</p>
+                <p>Bạn vui lòng quay lại giỏ hàng để chọn thanh toán khi nhận hàng (COD) hoặc thử lại sau.</p>
+                <a href="{{ route('cart.show') }}" class="inline-block rounded-full bg-zad-ink px-5 py-2 text-xs font-semibold text-white">Quay lại giỏ hàng</a>
+            </div>
+        @else
+            <form action="{{ route('stripe.post') }}" method="POST" id="payment-form" class="space-y-5">
+                @csrf
+                <div>
+                    <label for="card-element" class="block text-sm font-semibold text-zad-ink mb-2">
+                        Thông tin thẻ tín dụng / ghi nợ
+                    </label>
+                    <div id="card-element" class="rounded-2xl border border-zad-border bg-zad-frame/70 px-4 py-3.5"></div>
+                    <div id="card-errors" class="mt-2 text-xs font-medium text-zad-accent" role="alert"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="submit" id="submit-btn" class="flex-1 rounded-full bg-zad-ink px-6 py-3.5 text-sm font-semibold text-white hover:bg-zad-teal transition-colors">
+                        Xác nhận thanh toán @vnd($totalprice)
+                    </button>
+                    <a href="{{ route('cart.show') }}" class="rounded-full border border-zad-border px-5 py-3.5 text-sm font-medium text-zad-muted hover:text-zad-ink">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+
+            <script src="https://js.stripe.com/v3/"></script>
+            <script>
+                (function () {
+                    var stripe = Stripe(@json($stripeKey));
+                    var elements = stripe.elements();
+                    var card = elements.create('card', { hidePostalCode: true });
+                    card.mount('#card-element');
+
+                    var form = document.getElementById('payment-form');
+                    var errorEl = document.getElementById('card-errors');
+                    var submitBtn = document.getElementById('submit-btn');
+
+                    card.on('change', function (event) {
+                        errorEl.textContent = event.error ? event.error.message : '';
+                    });
+
+                    form.addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        submitBtn.disabled = true;
+                        stripe.createToken(card).then(function (result) {
+                            if (result.error) {
+                                errorEl.textContent = result.error.message;
+                                submitBtn.disabled = false;
+                            } else {
+                                var input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'stripeToken';
+                                input.value = result.token.id;
+                                form.appendChild(input);
+                                form.submit();
+                            }
+                        });
+                    });
+                })();
+            </script>
+        @endif
+    </div>
 </div>
-@include('home.footer')
-    
-</body>
-    
-<script type="text/javascript" src="https://js.stripe.com/v2/"></script>
-    
-<script type="text/javascript">
-  
-$(function() {
-  
-    /*------------------------------------------
-    --------------------------------------------
-    Stripe Payment Code
-    --------------------------------------------
-    --------------------------------------------*/
-    
-    var $form = $(".require-validation");
-     
-    $('form.require-validation').bind('submit', function(e) {
-        var $form = $(".require-validation"),
-        inputSelector = ['input[type=email]', 'input[type=password]',
-                         'input[type=text]', 'input[type=file]',
-                         'textarea'].join(', '),
-        $inputs = $form.find('.required').find(inputSelector),
-        $errorMessage = $form.find('div.error'),
-        valid = true;
-        $errorMessage.addClass('hide');
-    
-        $('.has-error').removeClass('has-error');
-        $inputs.each(function(i, el) {
-          var $input = $(el);
-          if ($input.val() === '') {
-            $input.parent().addClass('has-error');
-            $errorMessage.removeClass('hide');
-            e.preventDefault();
-          }
-        });
-     
-        if (!$form.data('cc-on-file')) {
-          e.preventDefault();
-          Stripe.setPublishableKey($form.data('stripe-publishable-key'));
-          Stripe.createToken({
-            number: $('.card-number').val(),
-            cvc: $('.card-cvc').val(),
-            exp_month: $('.card-expiry-month').val(),
-            exp_year: $('.card-expiry-year').val()
-          }, stripeResponseHandler);
-        }
-    
-    });
-      
-    /*------------------------------------------
-    --------------------------------------------
-    Stripe Response Handler
-    --------------------------------------------
-    --------------------------------------------*/
-    function stripeResponseHandler(status, response) {
-        if (response.error) {
-            $('.error')
-                .removeClass('hide')
-                .find('.alert')
-                .text(response.error.message);
-        } else {
-            /* token contains id, last4, and card type */
-            var token = response['id'];
-                 
-            $form.find('input[type=text]').empty();
-            $form.append("<input type='hidden' name='stripeToken' value='" + token + "'/>");
-            $form.get(0).submit();
-        }
-    }
-     
-});
-</script>
-    <!-- jQery -->
-    <script src="{{ asset('home/js/jquery-3.4.1.min.js') }}"></script>
-    <!-- popper js -->
-    <script src="{{ asset('home/js/popper.min.js') }}"></script>
-    <!-- bootstrap js -->
-    <script src="{{ asset('home/js/bootstrap.js') }}"></script>
-    <!-- custom js -->
-    <script src="{{ asset('home/js/custom.js') }}"></script>
-</html>
+@endsection
