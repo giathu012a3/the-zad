@@ -1,92 +1,74 @@
-<x-guest-layout >
-    <x-authentication-card>
-        <x-slot name="logo">
-            <x-authentication-card-logo />
-        </x-slot>
+<x-guest-layout>
+    <div class="mx-auto w-full max-w-md rounded-[26px] bg-white p-8 shadow-[0_2px_16px_rgba(15,23,42,0.06)]">
+        <div class="mb-6 text-center space-y-3">
+            <div class="flex justify-center">
+                <x-authentication-card-logo />
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-zad-ink">Tạo tài khoản</h1>
+            <p class="text-sm text-zad-muted">Đăng ký thành viên để mua sắm và theo dõi đơn hàng.</p>
+        </div>
 
         <x-validation-errors class="mb-4" />
 
+        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+            @csrf
 
-    
-
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4">
-                <div class="login-wrap p-0">
-                   
-                    <div class="card">
-                        <div class="card-header">
-                            <h1 class="heading-section text-success text-center" style="font-weight: bold;font-size: 40px">Đăng kí</h1>
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="{{ route('register') }}" class="signin-form">
-                                @csrf
-                    
-                               
-                                <div class="form-group">
-                                    <x-label  for="name" value="{{ __('Name') }}" />
-                                    <x-input style="color: black" id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-                                </div>
-                    
-                                <div class="form-group">
-                                    <x-label  for="email" value="{{ __('Email') }}" />
-                                    <x-input style="color: black" id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-                                </div>
-                    
-                                <div class="form-group">
-                                    <x-label  for="phone" value="{{ __('phone') }}" />
-                                    <x-input style="color: black" id="phone" class="block mt-1 w-full" type="number" name="phone" :value="old('phone')" required autocomplete="username" />
-                                </div>
-                    
-                                <div class="form-group">
-                                    <x-label  for="address" value="{{ __('address') }}" />
-                                    <x-input style="color: black" id="address" class="block mt-1 w-full" type="text" name="address" :value="old('address')" required autocomplete="username" />
-                                </div>
-                    
-                                <div class="form-group">
-                                    <x-label  for="password" value="{{ __('Password') }}" />
-                                    <x-input style="color: black" id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-                                </div>
-                    
-                                <div class="form-group">
-                                    <x-label  for="password_confirmation" value="{{ __('Confirm Password') }}" />
-                                    <x-input style="color: black" id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
-                                </div>
-                                
-                                <div class="form-group">
-                                    <button type="submit" class="form-control btn btn-primary submit px-3">
-                                        {{ __('Đăng kí') }}
-                                    </button>
-                                </div>
-                                <a  class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                                    {{ __('Bạn đã có tài khoản?') }}
-                                </a>
-                                    <div class="w-50 text-md-right">
-                                        @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
-                                        <div class="mt-4">
-                                            <x-label  for="terms">
-                                                <div class="flex items-center">
-                                                    <x-checkbox name="terms" id="terms" required />
-                        
-                                                    <div class="ml-2">
-                                                        {!! __('I agree to the :terms_of_service and :privacy_policy', [
-                                                                'terms_of_service' => '<a target="_blank" href="'.route('terms.show').'" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">'.__('Terms of Service').'</a>',
-                                                                'privacy_policy' => '<a target="_blank" href="'.route('policy.show').'" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">'.__('Privacy Policy').'</a>',
-                                                        ]) !!}
-                                                    </div>
-                                                </div>
-                                            </x-label>
-                                        </div>
-                                    @endif
-                                    
-                                    </div>
-                                </div>
-                                
-                            </form>
-                        </div>
-                  
-
-                </div>
+            <div>
+                <label for="name" class="block text-sm font-medium text-zad-ink mb-1">Họ và tên</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
             </div>
-        </div>
-    </x-authentication-card>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-zad-ink mb-1">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-medium text-zad-ink mb-1">Số điện thoại</label>
+                <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
+
+            <div>
+                <label for="address" class="block text-sm font-medium text-zad-ink mb-1">Địa chỉ giao hàng</label>
+                <input id="address" type="text" name="address" value="{{ old('address') }}" autocomplete="street-address"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-zad-ink mb-1">Mật khẩu</label>
+                <input id="password" type="password" name="password" required autocomplete="new-password"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
+
+            <div>
+                <label for="password_confirmation" class="block text-sm font-medium text-zad-ink mb-1">Xác nhận mật khẩu</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                       class="w-full rounded-xl border border-zad-border bg-zad-frame/70 px-3.5 py-2.5 text-sm text-zad-ink focus:border-zad-teal focus:bg-white focus:ring-0">
+            </div>
+
+            @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
+                <label for="terms" class="flex items-start gap-2 text-xs text-zad-muted">
+                    <input type="checkbox" name="terms" id="terms" required class="mt-0.5 rounded border-zad-border text-zad-teal focus:ring-zad-teal">
+                    <span>
+                        Tôi đồng ý với
+                        <a target="_blank" href="{{ route('terms.show') }}" class="text-zad-teal underline">Điều khoản dịch vụ</a>
+                        và
+                        <a target="_blank" href="{{ route('policy.show') }}" class="text-zad-teal underline">Chính sách bảo mật</a>.
+                    </span>
+                </label>
+            @endif
+
+            <button type="submit" class="w-full rounded-full bg-zad-ink px-4 py-3 text-sm font-semibold text-white hover:bg-zad-teal transition-colors">
+                Đăng ký tài khoản
+            </button>
+
+            <p class="text-center text-sm text-zad-muted pt-2">
+                Đã có tài khoản?
+                <a href="{{ route('login') }}" class="font-semibold text-zad-teal hover:underline">Đăng nhập</a>
+            </p>
+        </form>
+    </div>
 </x-guest-layout>
