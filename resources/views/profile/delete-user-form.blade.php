@@ -1,36 +1,36 @@
 <x-action-section>
     <x-slot name="title">
-        {{ __('Delete Account') }}
+        Xóa tài khoản
     </x-slot>
 
     <x-slot name="description">
-        {{ __('Permanently delete your account.') }}
+        Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu liên quan.
     </x-slot>
 
     <x-slot name="content">
-        <div class="max-w-xl text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+        <div class="max-w-xl rounded-2xl border border-zad-accent/20 bg-zad-accentSoft/60 p-4 text-sm leading-relaxed text-zad-ink">
+            Khi tài khoản bị xóa, thông tin cá nhân, lịch sử giỏ hàng và dữ liệu liên quan sẽ bị xóa vĩnh viễn và không thể khôi phục.
         </div>
 
         <div class="mt-5">
             <x-danger-button wire:click="confirmUserDeletion" wire:loading.attr="disabled">
-                {{ __('Delete Account') }}
+                Xóa tài khoản
             </x-danger-button>
         </div>
 
         <!-- Delete User Confirmation Modal -->
         <x-dialog-modal wire:model="confirmingUserDeletion">
             <x-slot name="title">
-                {{ __('Delete Account') }}
+                Xóa tài khoản
             </x-slot>
 
             <x-slot name="content">
-                {{ __('Are you sure you want to delete your account? Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                Bạn có chắc chắn muốn xóa tài khoản vĩnh viễn? Vui lòng nhập mật khẩu hiện tại để xác nhận thao tác này.
 
                 <div class="mt-4" x-data="{}" x-on:confirming-delete-user.window="setTimeout(() => $refs.password.focus(), 250)">
-                    <x-input type="password" class="mt-1 block w-3/4"
+                    <x-input type="password" class="mt-1 block w-full sm:w-3/4"
                                 autocomplete="current-password"
-                                placeholder="{{ __('Password') }}"
+                                placeholder="Mật khẩu hiện tại"
                                 x-ref="password"
                                 wire:model.defer="password"
                                 wire:keydown.enter="deleteUser" />
@@ -41,11 +41,11 @@
 
             <x-slot name="footer">
                 <x-secondary-button wire:click="$toggle('confirmingUserDeletion')" wire:loading.attr="disabled">
-                    {{ __('Cancel') }}
+                    Hủy
                 </x-secondary-button>
 
-                <x-danger-button class="ml-3" wire:click="deleteUser" wire:loading.attr="disabled">
-                    {{ __('Delete Account') }}
+                <x-danger-button wire:click="deleteUser" wire:loading.attr="disabled">
+                    Xóa vĩnh viễn
                 </x-danger-button>
             </x-slot>
         </x-dialog-modal>
