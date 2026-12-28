@@ -1,167 +1,128 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.admin')
 
-<head>
-    @include('admin.css')
-    <style>
-        .page-header {
-            padding: 30px;
-            background: #191c24;
-            margin-bottom: 25px;
-            border-radius: 12px;
-            text-align: center;
-        }
+@section('title', 'Danh sách sản phẩm — The Zad')
 
-        .search-box {
-            background: #191c24;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            max-width: 800px;
-            margin: 0 auto 30px auto;
-        }
-
-        .product-table-card {
-            background: #191c24;
-            border-radius: 12px;
-            overflow-x: auto;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
-
-        .table thead th {
-            background: #0090e7;
-            color: white;
-            white-space: nowrap;
-            padding: 15px;
-            border: none;
-        }
-
-        .table tbody td {
-            color: #ffffff;
-            padding: 12px 15px;
-            vertical-align: middle;
-            border-top: 1px solid #2c2e33;
-        }
-
-        .product-image {
-            width: 100px !important;
-            height: 70px !important;
-            object-fit: cover !important;
-            border-radius: 8px !important;
-            transition: transform 0.3s;
-            border: 2px solid #2c2e33;
-        }
-
-        .product-image:hover {
-            transform: scale(1.5);
-            z-index: 10;
-        }
-
-        .input-style {
-            background: #2a3038 !important;
-            border: 1px solid #2c2e33 !important;
-            color: white !important;
-            height: 45px;
-        }
-
-        .badge-price {
-            font-size: 14px;
-            font-weight: 600;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="container-scroller">
-        @include('admin.sidebar')
-        @include('admin.header')
-        
-        <div class="main-panel">
-            <div class="content-wrapper">
-                
-                @if (session()->has('message'))
-                    <div class="alert alert-success alert-dismissible fade show shadow" role="alert">
-                        <strong>Xác nhận:</strong> {{ session()->get('message') }}
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                @endif
-
-                <div class="page-header">
-                    <h2 class="text-white"><i class="mdi mdi-format-list-bulleted"></i> DANH SÁCH TẤT CẢ SẢN PHẨM</h2>
-                </div>
-
-                <div class="search-box">
-                    <form action="{{ url('search_product_admin') }}" method="GET" class="d-flex align-items-center">
-                        @csrf
-                        <input type="text" class="form-control input-style mr-2" name="search_products"
-                            placeholder="🔍 Tìm theo tên sản phẩm hoặc danh mục...">
-                        <button type="submit" class="btn btn-info btn-lg px-4"><i class="mdi mdi-magnify"></i> Tìm kiếm</button>
-                    </form>
-                </div>
-
-                <div class="product-table-card">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Tên Sản Phẩm</th>
-                                <th>Số lượng</th>
-                                <th>Danh Mục</th>
-                                <th>Giá gốc</th>
-                                <th>Khuyến mãi</th>
-                                <th>Hình ảnh</th>
-                                <th colspan="2">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($products as $product)
-                                <tr class="text-center">
-                                    <td class="text-left font-weight-bold">{{ $product->title }}</td>
-                                    <td><span class="badge badge-outline-warning">{{ $product->quantity }}</span></td>
-                                    <td><span class="badge badge-outline-success">{{ $product->category }}</span></td>
-                                    <td class="text-primary font-weight-bold">{{ number_format($product->price) }} đ</td>
-                                    <td>
-                                        @if ($product->discount_price != null && $product->discount_price > 0)
-                                            <span class="text-danger font-weight-bold">{{ number_format($product->discount_price) }} đ</span>
-                                        @else
-                                            <span class="text-muted small">Không giảm giá</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <img class="product-image shadow-sm" src="product/{{ $product->image }}" alt="Sản phẩm">
-                                    </td>
-                                    <td>
-                                        <a onclick="return confirm('Bạn chắc chắn muốn xóa không?')" 
-                                           class="btn btn-outline-danger btn-sm" 
-                                           href="{{ url('/delete_product', $product->id) }}">
-                                            <i class="mdi mdi-delete"></i> Xóa
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <a class="btn btn-outline-success btn-sm" 
-                                           href="{{ url('/update_product', $product->id) }}">
-                                            <i class="mdi mdi-pencil"></i> Sửa
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="py-5 text-center text-muted italic">
-                                        <i class="mdi mdi-information-outline"></i> Không tìm thấy sản phẩm nào phù hợp
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
+@section('content')
+<div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#0F172A]">Quản lý sản phẩm</h1>
+            <p class="mt-1 text-sm text-[#64748B]">Tìm kiếm, chỉnh sửa giá, tồn kho hoặc gỡ sản phẩm.</p>
         </div>
+        <a href="{{ route('admin.product.create') }}" class="rounded-full bg-zad-adminTeal px-4 py-2 text-sm font-semibold text-white hover:bg-zad-adminTealDark transition-colors">
+            + Thêm sản phẩm
+        </a>
     </div>
 
-    @include('admin.script')
-</body>
+    <form action="{{ route('admin.product.search') }}" method="GET" class="flex flex-wrap gap-2 max-w-xl">
+        <label for="search_products" class="sr-only">Tìm kiếm sản phẩm</label>
+        <input id="search_products" type="search" name="search_products" value="{{ request('search_products') }}"
+               placeholder="Tìm theo tên hoặc danh mục..."
+               class="flex-1 min-w-[220px] rounded-full border border-zad-adminBorder bg-white px-4 py-2 text-sm text-[#0F172A] focus:border-zad-adminTeal focus:ring-0">
+        <button type="submit" class="rounded-full bg-[#0F172A] px-5 py-2 text-sm font-semibold text-white hover:bg-zad-adminTeal transition-colors">
+            Tìm kiếm
+        </button>
+    </form>
 
-</html>
+    {{-- Mobile stacked product cards --}}
+    <div class="md:hidden space-y-3">
+        @forelse ($products as $product)
+            <article class="rounded-2xl border border-zad-adminBorder bg-white p-4 shadow-[0_1px_8px_rgba(15,23,42,0.04)] space-y-3">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('product/' . $product->image) }}" alt="{{ $product->title }}" loading="lazy" class="h-14 w-14 rounded-xl object-cover border border-zad-adminBorder shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-sm font-bold text-[#0F172A] truncate">{{ $product->title }}</h2>
+                        <p class="text-xs text-[#64748B]">{{ $product->category }}</p>
+                        <p class="mt-0.5 font-mono text-xs font-semibold text-zad-adminTealDark tabular-nums">
+                            @vnd($product->effectivePrice())
+                            @if ($product->hasDiscount())
+                                <span class="text-[#94A3B8] line-through ml-1">@vnd($product->price)</span>
+                            @endif
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-zad-adminBorder">
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $product->quantity > 0 ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FEE2E2] text-[#DC2626]' }}">
+                        Tồn: {{ $product->quantity }}
+                    </span>
+                    <div class="inline-flex items-center gap-2">
+                        <a href="{{ route('admin.product.edit', $product->id) }}" class="rounded-full border border-zad-adminBorder px-3.5 py-1.5 text-xs font-semibold text-[#0F172A]">Sửa</a>
+                        <form action="{{ route('admin.product.destroy', $product->id) }}" method="POST"
+                              onsubmit="return confirm('Bạn chắc chắn muốn xóa sản phẩm này?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-full border border-red-200 bg-[#FEE2E2] px-3.5 py-1.5 text-xs font-semibold text-[#DC2626]">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        @empty
+            <div class="rounded-2xl border border-zad-adminBorder bg-white p-8 text-center text-sm text-[#64748B]">Không tìm thấy sản phẩm nào phù hợp.</div>
+        @endforelse
+    </div>
+
+    <div tabindex="0" role="region" aria-label="Bảng sản phẩm quản trị" class="hidden md:block overflow-x-auto rounded-2xl border border-zad-adminBorder bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_rgba(15,23,42,0.04)]">
+        <table class="min-w-full divide-y divide-zad-adminBorder text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                <tr>
+                    <th scope="col" class="px-5 py-3.5">Sản phẩm</th>
+                    <th scope="col" class="px-5 py-3.5">Danh mục</th>
+                    <th scope="col" class="px-5 py-3.5 text-center">Tồn kho</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Giá gốc</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Khuyến mãi</th>
+                    <th scope="col" class="px-5 py-3.5 text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zad-adminBorder">
+                @forelse ($products as $product)
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ asset('product/' . $product->image) }}" alt="{{ $product->title }}" loading="lazy" class="h-12 w-12 rounded-xl object-cover border border-zad-adminBorder shrink-0">
+                                <span class="font-semibold text-[#0F172A]">{{ $product->title }}</span>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 text-[#334155]">{{ $product->category }}</td>
+                        <td class="px-5 py-3.5 text-center font-mono tabular-nums">
+                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $product->quantity > 0 ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#FEE2E2] text-[#DC2626]' }}">
+                                {{ $product->quantity }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">@vnd($product->price)</td>
+                        <td class="px-5 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">
+                            @if ($product->hasDiscount())
+                                <span class="font-semibold text-zad-adminTealDark">@vnd($product->discount_price)</span>
+                            @else
+                                <span class="text-xs text-[#94A3B8]">—</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{{ route('admin.product.edit', $product->id) }}" class="rounded-full border border-zad-adminBorder px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-zad-adminTeal hover:text-zad-adminTealDark">
+                                    Sửa
+                                </a>
+                                <form action="{{ route('admin.product.destroy', $product->id) }}" method="POST"
+                                      onsubmit="return confirm('Bạn chắc chắn muốn xóa sản phẩm này?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="rounded-full border border-red-200 bg-[#FEE2E2] px-3.5 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-red-200/70">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-5 py-10 text-center text-sm text-[#64748B]">Không tìm thấy sản phẩm nào phù hợp.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if (method_exists($products, 'links'))
+        <div>{{ $products->withQueryString()->links() }}</div>
+    @endif
+</div>
+@endsection
